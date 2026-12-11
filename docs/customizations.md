@@ -17,7 +17,7 @@ This file is public (it is visible on GitHub, not on the website). It holds no p
 
 | File | What it does | WordPress replacement |
 |---|---|---|
-| `scripts/check-site.rb` | Reads the source files and the built site and reports against rules A1 to A7: titles, descriptions, canonical URLs, one H1, one JSON-LD block, URL patterns, links, the sitemap, privacy, and git identity. Run it after every build (see `scripts/README.md`). | An SEO plugin's site health check plus a crawl of the live site (Screaming Frog or similar) |
+| `scripts/check-site.rb` | Reads the source files and the built site and reports against rules A1 to A7: titles, descriptions, canonical URLs, one H1, one JSON-LD block, URL patterns, links (including letter case, and files on disk that git does not track), the sitemap, privacy, and git identity. Run it after every build (see `scripts/README.md`). | An SEO plugin's site health check plus a crawl of the live site (Screaming Frog or similar) |
 
 ## Configuration and data
 

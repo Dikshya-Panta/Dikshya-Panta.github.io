@@ -248,6 +248,25 @@ def check_identity_mirror
   %w[semantic_scholar youtube].each do |key|
     info("identity.yml profiles.#{key} is empty (waiting for Dikshya)") if blank?(profiles[key])
   end
+  check_positioning_text
+end
+
+# The canonical one-liner (SITE_PLAN section 3) names every research theme, and the long bio opens with it, because the
+# home page shows the long bio alone.
+def check_positioning_text
+  themes = Array(IDENTITY['themes']).map(&:to_s)
+  one_liner = IDENTITY['one_liner'].to_s
+  bio_long = IDENTITY['bio_long'].to_s
+  check(themes.size.between?(2, 3), "#{themes.size} research themes", "identity.yml lists #{themes.size} research themes (2 or 3 expected)") unless themes.empty?
+  return if one_liner.empty?
+
+  pattern = "#{IDENTITY['name']} is a #{IDENTITY['title']} in #{IDENTITY['field']} at the #{IDENTITY['organization']} whose research focuses on "
+  check(one_liner.start_with?(pattern), 'the one-liner follows the canonical pattern', "the one-liner must start with #{pattern.inspect}")
+  missing = themes.reject { |theme| one_liner.downcase.include?(theme.downcase) }
+  check(missing.empty?, 'the one-liner names every research theme', "the one-liner does not name: #{missing.join(', ')}")
+  return if bio_long.empty?
+
+  check(bio_long.start_with?(one_liner), 'the long bio opens with the one-liner', 'bio_long must open with the exact one-liner, because the home page shows bio_long alone')
 end
 
 # ------------------------------------------------------------------------------------------ sources
@@ -540,6 +559,38 @@ def built_file(path)
   File.directory?(target) && File.file?(index) ? index : nil
 end
 
+# The local preview runs on Windows and reads the working folder. GitHub builds the committed files on Linux. Two things
+# therefore work on this computer and break once the site is published: a link whose letter case differs from the real
+# file name (/Images/a.jpg for images/a.jpg, because Linux tells them apart), and a file that is on disk but was never
+# committed (git ignores it, so GitHub never receives it).
+BUILT_BY_THE_WORKFLOW = %w[assets/js/main.min.js].freeze # created by .github/workflows/jekyll.yml; git-ignored on purpose
+
+def publishing_problem(built)
+  return 'differs in letter case from the real file name (works on Windows, breaks on GitHub Pages)' unless exact_case?(built)
+  return nil if NO_GIT || BUILT_BY_THE_WORKFLOW.include?(built)
+  return nil unless File.file?(File.join(ROOT, built)) # made by Jekyll (assets/css/main.css), not copied from the repository
+
+  tracked = tracked_files
+  tracked.nil? || tracked.include?(built) ? nil : 'is a file on this computer that git does not track, so GitHub would not publish it'
+end
+
+def exact_case?(relative)
+  $directory_names ||= {}
+  current = SITE
+  relative.split('/').all? do |segment|
+    names = ($directory_names[current] ||= Dir.children(current))
+    current = File.join(current, segment)
+    names.include?(segment)
+  end
+end
+
+def tracked_files
+  return $tracked_files if defined?($tracked_files)
+
+  listing, listed = git('ls-files')
+  $tracked_files = listed ? Set.new(listing.lines.map(&:strip)) : nil
+end
+
 def check_built_site
   pages = load_pages
   section 'A6 Every page: title, description, canonical, one H1, headings, images'
@@ -654,14 +705,20 @@ def check_links(pages)
         file = built_file(path)
         if file.nil?
           broken << "#{page.url}: #{attribute} does not resolve to a file in _site"
-        elsif element.name == 'a' && known.key?(page_url(file.delete_prefix("#{SITE}/")))
-          edges[page.url] << page_url(file.delete_prefix("#{SITE}/"))
+          next
+        end
+        built = file.delete_prefix("#{SITE}/")
+        problem = publishing_problem(built)
+        broken << "#{page.url}: #{attribute} #{problem}" if problem
+        if element.name == 'a' && known.key?(page_url(built))
+          edges[page.url] << page_url(built)
           note("#{page.url}: link #{attribute} has no trailing slash (A1)") if !attribute.include?('.') && !path.end_with?('/') && path != '/'
         end
       end
     end
   end
-  check(broken.empty?, "all internal links, scripts, images and styles resolve (#{pages.size} pages)", "#{broken.size} broken: #{broken.first(12).join(' | ')}")
+  check(broken.empty?, "all internal links, scripts, images and styles resolve in the right letter case#{NO_GIT ? '' : ', and every copied file is tracked by git'} (#{pages.size} pages)",
+                       "#{broken.size} broken: #{broken.first(12).join(' | ')}")
   info("#{external.size} external links (not fetched): #{external.to_a.sort.first(20).join(', ')}") unless external.empty?
   insecure = external.select { |link| link.start_with?('http://') }
   insecure.each { |link| note("external link over http: #{link}") }

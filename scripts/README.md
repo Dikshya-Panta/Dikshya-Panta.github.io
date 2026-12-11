@@ -7,7 +7,8 @@ Nothing in this folder is published on the website (`_config.yml` excludes it).
 
 Checks the source files and the built site against the rules in `CLAUDE.md`
 (A1 to A7): titles and descriptions, canonical URLs, one H1 per page, JSON-LD,
-URL patterns, links, the sitemap, privacy, the content model, and the git
+URL patterns, links (also their letter case, and linked files that git does not
+track), the sitemap, privacy, the content model, and the git
 history. It only reads; it never changes a file.
 
 ```
@@ -19,6 +20,12 @@ Options: `--strict` (items that belong to a later phase also fail; use before
 go-live), `--verbose` (list every pass), `--no-git` (skip the git checks).
 The exit code is 1 if any rule is broken. Requires only the gems already in the
 `Gemfile` bundle (Nokogiri comes with `jemoji`). Logged in `docs/customizations.md`.
+
+Two link checks exist because the local preview and GitHub differ. Windows
+ignores letter case in file names and the preview reads every file on disk, while
+GitHub Pages runs on Linux and builds only what is committed. So the checker
+fails a link whose letter case differs from the real file, and a linked file that
+git does not track.
 
 ## `make-og-image.py`
 
