@@ -363,7 +363,7 @@ After every change: preview locally, confirm the page renders and passes the A6 
 - **Dissertation:** Thermal Landscapes of Urban Mobility: Personal Heat Exposure, Physiological Strain, and Built Environment Modifiers During Routine Walking
 - **Lab:** Center for GIScience and Geospatial Big Data (CeGIS), USC Department of Geography. Advisor: Dr. Sicheng Wang
 - **Previous degrees:** M.S., Geography and Environment Studies, Auburn University, 2024 (Advisor: Dr. Jake Nelson; Graduate Certificate in GIS). B.S., Forestry, Agriculture and Forestry University, Nepal, 2020
-- **Research focus (from CV summary; final 2 to 3 themes pending):** population and health geography, spatial accessibility, human mobility, geographic equity
+- **Research themes (confirmed by Dikshya, Dec 11, 2026):** Disaster preparedness and risk; Health care accessibility; Human-environment interaction
 - **Methods:** GIS-based accessibility modeling, spatial statistics, mobility big data (Advan), wearable environmental and physiological sensing, GPS trajectories, gEMA, GAMMs and distributed-lag models; Python, R, ArcGIS Pro, GeoDa
 - **Teaching:** Instructor of Record, GEOG 105 The Digital Earth, USC (Summer and Fall 2026); TA, Global Geography, Auburn (2022 to 2024)
 - **Source of truth for publications, talks, and dates:** the CV, plus `SITE_PLAN.md` Sections 2.2 and 2.3. Resolve every item in Section 2.4 before publishing the affected page.
@@ -379,4 +379,4 @@ After every change: preview locally, confirm the page renders and passes the A6 
   - CeGIS lab: https://sc.edu/study/colleges_schools/artsandsciences/geography/research/cegis/
   - USC Nurse Stress and Burnout Study team page: https://nurseburnoutstudy.usccreate.org/our-team/ (TODO: her role on this project)
   - YouTube: TODO | Semantic Scholar author page: TODO
-- **Short bio (2 to 3 sentences):** TODO (Claude drafts from the facts above; Dikshya approves before it is published)
+- **Short bio (2 to 3 sentences):** drafted in `_data/identity.yml` (`bio_short`, `bio_medium`, `bio_long`) from the facts above, with no pronouns because none were given; Dikshya approves before it is published

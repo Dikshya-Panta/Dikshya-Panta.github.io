@@ -22,12 +22,19 @@ email: "dpanta@email.sc.edu"     # the only public contact detail: no street add
 headshot: "images/profile/dikshya-panta-headshot.jpg"
 headshot_alt: "Portrait of Dikshya Panta"
 
-# Positioning text. TODO (D1, D13): drafted together once Dikshya confirms her 2 or 3 themes.
-themes: []                       # 2 or 3 topics, in her own words
-one_liner: ""                    # "Dikshya Panta is a Ph.D. Candidate in Geography at the University of South Carolina whose research focuses on ..."
-bio_short: ""                    # 1 sentence
-bio_medium: ""                   # 3 sentences
-bio_long: ""                     # about 100 words
+# Positioning text (SITE_PLAN section 3).
+# The three themes are Dikshya's own words (confirmed Dec 11, 2026). The one-liner follows the canonical pattern and
+# names every theme. The three bios are DRAFTS written only from the facts in this file and CLAUDE.md. They use no
+# pronouns, because none were given. They wait for Dikshya's approval (D13). The home page shows bio_long, whose first
+# sentence is the one-liner. scripts/check-site.rb checks that.
+themes:
+  - "Disaster preparedness and risk"
+  - "Health care accessibility"
+  - "Human-environment interaction"
+one_liner: "Dikshya Panta is a Ph.D. Candidate in Geography at the University of South Carolina whose research focuses on disaster preparedness and risk, health care accessibility, and human-environment interaction."
+bio_short: "Dikshya Panta is a Ph.D. Candidate in Geography at the University of South Carolina who uses GIS and geospatial big data to study disaster preparedness and risk, health care accessibility, and human-environment interaction."
+bio_medium: "Dikshya Panta is a Ph.D. Candidate in Geography at the University of South Carolina, working in the Center for GIScience and Geospatial Big Data (CeGIS) with advisor Dr. Sicheng Wang. Dikshya's research focuses on disaster preparedness and risk, health care accessibility, and human-environment interaction, using GIS-based accessibility modeling, spatial statistics, human mobility data, and wearable sensing. Dikshya holds an M.S. from Auburn University (2024) and a B.S. in Forestry from the Agriculture and Forestry University in Nepal (2020)."
+bio_long: "Dikshya Panta is a Ph.D. Candidate in Geography at the University of South Carolina whose research focuses on disaster preparedness and risk, health care accessibility, and human-environment interaction. Dikshya works in the Center for GIScience and Geospatial Big Data (CeGIS) with advisor Dr. Sicheng Wang, using GIS-based accessibility modeling, spatial statistics, human mobility data, and wearable sensing. The dissertation examines personal heat exposure and physiological strain during routine walking. Dikshya holds an M.S. from Auburn University (2024) and a B.S. in Forestry from the Agriculture and Forestry University in Nepal (2020), and has served as instructor of record for GEOG 105, The Digital Earth."
 
 lab:
   name: "Center for GIScience and Geospatial Big Data (CeGIS)"

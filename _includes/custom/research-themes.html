@@ -1,0 +1,8 @@
+{%- comment -%}
+  The research themes as a bulleted list, from _data/identity.yml (CLAUDE.md rule A4).
+  Each line is Markdown, so the page that includes this file turns it into a list.
+  WordPress equivalent: a reusable block or shortcode that lists the research-theme terms.
+{%- endcomment -%}
+{%- for theme in site.data.identity.themes -%}
+- {{ theme }}
+{% endfor -%}

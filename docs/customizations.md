@@ -9,8 +9,9 @@ This file is public (it is visible on GitHub, not on the website). It holds no p
 | File | What it does | Used by | WordPress replacement |
 |---|---|---|---|
 | `_includes/custom/video-embed.html` | Privacy-friendly YouTube embed (`youtube-nocookie.com`), lazy-loaded, 16:9 | `_pages/videos.md` | Core Embed block for YouTube with lazy loading, or a `[video id="..."]` shortcode |
-| `_includes/custom/about-intro.html` | Home page text: the one-liner (or the one sentence the facts support), the long bio when approved, and the latest posts | `_pages/about.md` | A reusable block pattern or template part that reads the site options page |
+| `_includes/custom/about-intro.html` | Home page text: the long bio (it opens with the canonical one-liner), the one-liner alone until the bio is approved, and the latest posts | `_pages/about.md` | A reusable block pattern or template part that reads the site options page |
 | `_includes/custom/affiliations.html` | Lab and advisor lines, read from `_data/identity.yml` | `_pages/research.md` | A reusable block or a `[affiliations]` shortcode reading the same options |
+| `_includes/custom/research-themes.html` | The research themes as a bulleted list, read from `_data/identity.yml` | `_pages/research.md` | A reusable block, or a `[research_themes]` shortcode that lists the theme terms |
 
 ## Tools
 

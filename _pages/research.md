@@ -1,12 +1,18 @@
 ---
 title: "Research"
 permalink: /research/
-description: "Research of Dikshya Panta, Ph.D. Candidate in Geography at the University of South Carolina: current projects, methods, and affiliations."
+description: "Dikshya Panta's research on disaster preparedness and risk, health care accessibility, and human-environment interaction, with current projects."
 author_profile: true
 last_modified_at: 2026-12-11
 ---
 
-[todo-research-interests]: # (TODO D1: add a Research interests section of 2 or 3 sentences once Dikshya confirms her themes in her own words. The CV summary is the draft source. Until then the section is left out rather than published empty.)
+## Research interests
+
+The research examines human exposure and response to environmental hazards, including urban heat, floods, hurricanes, and climate-driven migration. It is organized around these themes:
+
+{% include custom/research-themes.html %}
+
+Published work is on the [Publications](/publications/) page. The dissertation is described under Current projects.
 
 ## Current projects
 
