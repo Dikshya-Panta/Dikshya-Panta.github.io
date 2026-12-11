@@ -24,3 +24,12 @@ package-lock.json
 
 # Ignore the main.min.js since it should be built as part of jekyll-build.yml
 assets/js/main.min.js
+
+# Private working files: never committed or published (CLAUDE.md, rule A7)
+_inbox/
+SITE_PLAN.md
+.claude/settings.local.json
+
+# Jekyll caches
+.jekyll-cache/
+.jekyll-metadata
