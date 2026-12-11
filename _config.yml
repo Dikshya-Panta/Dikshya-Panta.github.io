@@ -1,63 +1,59 @@
-# Welcome to Jekyll!
+# Site configuration for dikshyapanta.com (Academic Pages template, Jekyll 4).
+# This file is NOT reloaded by `jekyll serve`: restart the server after editing it.
 #
-# This config file is meant for settings that affect your entire site, values
-# which you are expected to set up once and rarely need to edit after that.
-# For technical reasons, this file is *NOT* reloaded automatically when you use
-# `jekyll serve -l -H localhost`. If you change this file, please restart the 
-# server process.
+# Facts about Dikshya live in _data/identity.yml (CLAUDE.md rule A4). The theme's sidebar
+# reads the `author:` block below instead, so that block mirrors identity.yml. The check
+# script (scripts/check-site.rb) fails if the two drift apart.
 
 # Basic Site Settings
 locale                   : "en-US"
 site_theme               : "default" # The available themes options are "default", "air", "sunrise", "mint", "dirt" and "contrast"
-title                    : "Your Name / Site Title"
+title                    : "Dikshya Panta"
 title_separator          : "-"
-name                     : &name "Your Name"
-description              : &description "Your Name's academic portfolio"   # Update this with a general description of your site, this is the default if not overridden by a page
-url                      : https://academicpages.github.io # The base hostname & protocol for your site e.g. "https://[your GitHub username].github.io",
-                                                           # or if you already have some other page hosted on Github then use "https://[your GitHub username].github.io/[Your Repo Name]"
+name                     : "Dikshya Panta"
+description              : "Dikshya Panta is a Ph.D. Candidate in Geography at the University of South Carolina. Publications, talks, teaching, and research updates."   # default meta description; every page sets its own
+url                      : https://dikshyapanta.com # canonical host (www redirects to it)
 baseurl                  : "" # the subpath of your site, e.g. "/blog"
-repository               : "academicpages/academicpages.github.io"
+repository               : "Dikshya-Panta/Dikshya-Panta.github.io"
 
-# Site Author - The following control what appear as part of the author content on the side bar.
+# Site Author - what appears in the sidebar. MUST match _data/identity.yml (see note at top).
 #               If a field is blank the icon and link will not appear, otherwise it will be shown.
-#               Additional customization can be done by editing /_includes/author-profile.html
 author:
   # Biographic information
-  avatar           : "profile.png"
-  name             : "Your Sidebar Name"
-  pronouns         : # example: "she/her"  
-  bio              : "Short biography for the left-hand sidebar"
-  location         : "Earth"
-  employer         : "Red Brick University"
+  avatar           : "profile.png" # TODO (D7): placeholder silhouette until the headshot arrives, then images/profile/<descriptive-name>.jpg
+  name             : "Dikshya Panta"
+  pronouns         :
+  bio              : "Ph.D. Candidate in Geography"
+  location         : "Columbia, South Carolina"
+  employer         : "University of South Carolina"
   uri              : # URL
-  email            : "none@example.org" 
+  email            : "dpanta@email.sc.edu"
 
   # Academic websites
   academia         : # URL
-  arxiv            : # URL - Update with the correct link to your profile
-  googlescholar    : "https://scholar.google.com/citations?user=PS_CX0AAAAAJ"
+  arxiv            : # URL
+  googlescholar    : "https://scholar.google.com/citations?user=dfCQk2cAAAAJ&hl=en"
   inspire-hep      : # URL
   impactstory      : # URL
-  orcid            : "https://orcid.org/yourorcidurl"
-  semantic         : # URL
+  orcid            : "https://orcid.org/0009-0004-3678-7711"
+  semantic         : # URL - TODO: Semantic Scholar author page
   ssrn             : # URL
-  pubmed           : "https://www.ncbi.nlm.nih.gov/pubmed/?term=john+snow"
-  researchgate     : # URL
+  pubmed           : # URL
+  researchgate     : "https://www.researchgate.net/profile/Dikshya-Panta-2"
   scopus           : # URL
   zotero           : # URL
 
-
   # Repositories and software development
-  bitbucket        : # Username - Update with your username on the site
+  bitbucket        : # Username
   codepen          : # Username
   dribbble         : # Username
-  github           : "academicpages"
-  kaggle           : # Username  
-  stackoverflow    : # User number or user number and name (i.e., use "1" or "1/jeff-atwood")    
+  github           : "Dikshya-Panta"
+  kaggle           : # Username
+  stackoverflow    : # User number or user number and name (i.e., use "1" or "1/jeff-atwood")
 
   # Social media
   artstation       : # Username
-  bluesky          : "bsky.app" # Replace this with you Bluesky username
+  bluesky          : # Username
   facebook         : # Username
   flickr           : # Username
   foursquare       : # Username
@@ -66,7 +62,7 @@ author:
   keybase          : # Username
   instagram        : # Username
   lastfm           : # Username
-  linkedin         : # Username
+  linkedin         : "dikshya-panta"
   mastodon         : # URL
   medium           : # URL
   pinterest        : # Username
@@ -79,25 +75,15 @@ author:
   weibo            : # Username
   wikipedia        : # Username
   xing             : # Username
-  youtube          : # Username
+  youtube          : # Username - TODO (D12): channel handle once the channel exists
   zhihu            : # Username
-
-# Publication Category - The following the list of publication categories and their headings
-publication_category:
-  books:
-    title: 'Books'
-  manuscripts:
-    title: 'Journal Articles'    
-  conferences:
-    title: 'Conference Papers'
 
 # Site Settings
 teaser                   :  # filename of teaser fallback teaser image placed in /images/ for social media previews
 breadcrumbs              : false # true, false (default)
 words_per_minute         : 160
-future                   : true
+future                   : true # REQUIRED: items dated 2027 (the Applied Geography paper, TRB and AAG talks) must appear before their dates
 read_more                : "disabled" # if enabled, adds "Read more" links to excerpts
-talkmap_link             : false      #change to true to add link to talkmap on talks page
 comments:
   provider               : # false (default), "disqus", "discourse", "facebook", "google-plus", "staticman", "custom"
   disqus:
@@ -143,19 +129,16 @@ facebook:
   username               :
   app_id                 :
   publisher              :
-og_image                 : og-image.png   # Social media default site image (lives in /images/)
+# og_image and social are intentionally NOT set. The theme's _includes/seo.html turns each of
+# them into its own JSON-LD block on every page, which would duplicate the one block per page
+# that rule A6 requires (generated from front matter and identity.yml in Phase 2).
+# Without og_image the theme falls back to /images/og-image.png as the default share image.
 og_description           :  # Social media default site image description
-# For specifying social profiles
-# - https://developers.google.com/structured-data/customize/social-profiles
-social:
-  type                   : # Person or Organization (defaults to Person)
-  name                   : # If the user or organization name differs from the site's name
-  links: # An array of links to social media profiles
 
 
 # Analytics
 analytics:
-  provider               :  "false" # false (default), "google", "google-universal", "google-analytics-4", "custom"
+  provider               :  "false" # false (default), "google", "google-universal", "google-analytics-4", "custom"  (TODO: decision D3)
   google:
     tracking_id          :
 
@@ -181,6 +164,7 @@ exclude:
   - config
   - Dockerfile
   - Gemfile
+  - Gemfile.lock
   - Gruntfile.js
   - gulpfile.js
   - LICENSE
@@ -188,10 +172,18 @@ exclude:
   - log
   - node_modules
   - package.json*
+  - package-lock.json
   - Rakefile
   - README
   - tmp
   - vendor
+  # Added for this site (CLAUDE.md rule A7): private or repo-only files that must never be published
+  - CLAUDE.md
+  - SITE_PLAN.md
+  - docs/
+  - _inbox/
+  - README.md
+  - scripts/
 keep_files:
   - .git
   - .svn
@@ -220,20 +212,16 @@ kramdown:
   enable_coderay: false
 
 
-# These settings control the types of collections used by the template
+# Collections: only publications and talks (the template's teaching and portfolio
+# collections are not part of this site). The URL never contains a date (rule A1):
+# the date stays in the file name, and each file also sets an explicit `permalink`.
 collections:
-  teaching:
-    output: true
-    permalink: /:collection/:path/
   publications:
     output: true
-    permalink: /:collection/:path/
-  portfolio:
-    output: true
-    permalink: /:collection/:path/
+    permalink: /:collection/:slug/
   talks:
     output: true
-    permalink: /:collection/:path/
+    permalink: /:collection/:slug/
 
 
 # These settings control how pages and collections are included in the site
@@ -256,15 +244,6 @@ defaults:
     values:
       layout: single
       author_profile: true
-  # _teaching
-  - scope:
-      path: ""
-      type: teaching
-    values:
-      layout: single
-      author_profile: true
-      share: true
-      comments: true
   # _publications
   - scope:
       path: ""
@@ -274,15 +253,6 @@ defaults:
       author_profile: true
       share: true
       comments: true
-  # _portfolio
-  - scope:
-      path: ""
-      type: portfolio
-    values:
-      layout: single
-      author_profile: true
-      share: true
-      comment: true
   # _talks
   - scope:
       path: ""
@@ -300,7 +270,7 @@ sass:
 
 
 # Outputting
-permalink: /:categories/:title/
+permalink: /blog/:title/  # blog posts: _posts/YYYY-MM-DD-<slug>.md -> /blog/<slug>/ (rule A1)
 # paginate: 5 # amount of posts to show
 # paginate_path: /page:num/
 timezone: Etc/UTC # https://en.wikipedia.org/wiki/List_of_tz_database_time_zones

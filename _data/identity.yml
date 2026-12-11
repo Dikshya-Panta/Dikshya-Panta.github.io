@@ -1,0 +1,80 @@
+# Single source of truth for facts about Dikshya Panta (CLAUDE.md, rule A4).
+# Pages, JSON-LD, llms.txt, and bios read from this file. Do not repeat these facts elsewhere.
+# TODO means "waiting for Dikshya". Never fill a gap by guessing.
+#
+# The theme's sidebar reads the `author:` block of _config.yml instead of this file, so that
+# block mirrors: name, title + field (bio), organization (employer), location, email, and the
+# profile links below. scripts/check-site.rb fails if the two drift apart.
+
+name: "Dikshya Panta"            # exact spelling everywhere
+given_name: "Dikshya"
+family_name: "Panta"
+
+title: "Ph.D. Candidate"
+field: "Geography"
+department: "Department of Geography"
+organization: "University of South Carolina"
+location: "Columbia, South Carolina"
+email: "dpanta@email.sc.edu"     # the only public contact detail: no street address, no phone
+
+# One canonical headshot, reused on every profile. TODO (D7): waiting for the photo.
+headshot: ""                     # e.g. images/profile/dikshya-panta-headshot.jpg
+headshot_alt: ""
+
+# Positioning text. TODO (D1, D13): drafted together once Dikshya confirms her 2 or 3 themes.
+themes: []                       # 2 or 3 topics, in her own words
+one_liner: ""                    # "Dikshya Panta is a Ph.D. Candidate in Geography at the University of South Carolina whose research focuses on ..."
+bio_short: ""                    # 1 sentence
+bio_medium: ""                   # 3 sentences
+bio_long: ""                     # about 100 words
+
+lab:
+  name: "Center for GIScience and Geospatial Big Data (CeGIS)"
+  department: "Department of Geography, University of South Carolina"
+  url: "https://sc.edu/study/colleges_schools/artsandsciences/geography/research/cegis/"
+
+education:
+  - degree: "Ph.D."
+    field: "Geography"
+    institution: "University of South Carolina"
+    place: "Columbia, SC"
+    start: "2025-01"
+    end: "2028-12"
+    expected: true
+    advisor: "Dr. Sicheng Wang"
+    proposal_defended: "2026-08-12"
+    thesis_label: "Dissertation"
+    thesis: "Thermal Landscapes of Urban Mobility: Personal Heat Exposure, Physiological Strain, and Built Environment Modifiers During Routine Walking"
+  - degree: "M.S."
+    field: "Geography and Environment Studies"
+    institution: "Auburn University"
+    place: "Auburn, AL"
+    start: "2022-08"
+    end: "2024-08"
+    advisor: "Dr. Jake Nelson"
+    notes: "Graduate Certificate in GIS"
+    thesis_label: "Thesis"
+    thesis: "Analyzing Preparedness to Disaster Types and Severity: Insights from Human Mobility Data"
+  - degree: "B.S."
+    field: "Forestry"
+    institution: "Agriculture and Forestry University (AFU)"
+    place: "Nepal"
+    start: "2016-01"
+    end: "2020-03"
+    thesis_label: "Thesis"
+    thesis: "Comparing Forest Reference Level between Three Intercontinental Countries: A Quest for Better FRL Estimation"
+
+# Pages that identify Dikshya herself (become sameAs in JSON-LD, links in llms.txt).
+profiles:
+  orcid: "https://orcid.org/0009-0004-3678-7711"
+  google_scholar: "https://scholar.google.com/citations?user=dfCQk2cAAAAJ&hl=en"
+  linkedin: "https://www.linkedin.com/in/dikshya-panta"
+  researchgate: "https://www.researchgate.net/profile/Dikshya-Panta-2"
+  github: "https://github.com/Dikshya-Panta"
+  usc_directory: "https://sc.edu/study/colleges_schools/artsandsciences/geography/our_people/graduate_students/"
+  semantic_scholar: ""           # TODO: look up her Semantic Scholar author page
+  youtube: ""                    # TODO (D12): channel does not exist yet
+
+# Pages about teams or projects she belongs to (not identity links).
+affiliated_pages:
+  nurse_burnout_study: "https://nurseburnoutstudy.usccreate.org/our-team/"   # TODO: her role on this project

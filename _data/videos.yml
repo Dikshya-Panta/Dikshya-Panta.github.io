@@ -1,0 +1,12 @@
+# YouTube videos, newest first. One entry per video (CLAUDE.md, "Template: YouTube video"):
+#
+# - id: "YOUTUBE_VIDEO_ID"     # the part after v= in the URL (youtu.be/<id> works too)
+#   title: "Video Title"
+#   date: YYYY-MM-DD
+#   description: "One sentence on what the video covers."
+#   duration: "PT5M30S"        # ISO 8601, used for the VideoObject JSON-LD
+#   related: /publications/<slug>/
+#   tags: [telehealth, explainer]
+#
+# The YouTube channel does not exist yet (TODO D12), so the list is empty.
+[]
