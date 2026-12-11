@@ -1,6 +1,24 @@
 # scripts/
 
-Utility scripts for the Academic Pages template.
+Utility scripts for the Academic Pages template, and the checker for this site.
+Nothing in this folder is published on the website (`_config.yml` excludes it).
+
+## `check-site.rb`
+
+Checks the source files and the built site against the rules in `CLAUDE.md`
+(A1 to A7): titles and descriptions, canonical URLs, one H1 per page, JSON-LD,
+URL patterns, links, the sitemap, privacy, the content model, and the git
+history. It only reads; it never changes a file.
+
+```
+JEKYLL_ENV=production bundle exec jekyll build
+bundle exec ruby scripts/check-site.rb
+```
+
+Options: `--strict` (items that belong to a later phase also fail; use before
+go-live), `--verbose` (list every pass), `--no-git` (skip the git checks).
+The exit code is 1 if any rule is broken. Requires only the gems already in the
+`Gemfile` bundle (Nokogiri comes with `jemoji`). Logged in `docs/customizations.md`.
 
 ## `make-og-image.py`
 
