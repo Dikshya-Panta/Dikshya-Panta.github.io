@@ -7,7 +7,7 @@ author_profile: true
 last_modified_at: 2026-12-11
 ---
 
-[todo-cv-pdf]: # (TODO D7: add a PDF download link once Dikshya clears _inbox/CV.pdf for publishing as /files/dikshya-panta-cv.pdf. The PDF must stay free of any street address or phone number.)
+[note-cv-pdf]: # (Decision D7, Dec 11, 2026: no PDF CV for now, so this page stays HTML only. If Dikshya later clears a PDF, publish it as /files/dikshya-panta-cv.pdf, link it from this page, and keep any street address or phone number out of it.)
 
 ## Education
 
