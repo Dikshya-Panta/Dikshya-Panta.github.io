@@ -20,7 +20,7 @@ repository               : "Dikshya-Panta/Dikshya-Panta.github.io"
 #               If a field is blank the icon and link will not appear, otherwise it will be shown.
 author:
   # Biographic information
-  avatar           : "profile.png" # TODO (D7): placeholder silhouette until the headshot arrives, then images/profile/<descriptive-name>.jpg
+  avatar           : "profile/dikshya-panta-headshot.jpg" # the theme adds /images/ in front; mirrors headshot in _data/identity.yml
   name             : "Dikshya Panta"
   pronouns         :
   bio              : "Ph.D. Candidate in Geography"
@@ -36,7 +36,7 @@ author:
   inspire-hep      : # URL
   impactstory      : # URL
   orcid            : "https://orcid.org/0009-0004-3678-7711"
-  semantic         : # URL - TODO: Semantic Scholar author page
+  semantic         : "https://www.semanticscholar.org/author/2405932463"
   ssrn             : # URL
   pubmed           : # URL
   researchgate     : "https://www.researchgate.net/profile/Dikshya-Panta-2"

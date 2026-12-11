@@ -17,9 +17,10 @@ organization: "University of South Carolina"
 location: "Columbia, South Carolina"
 email: "dpanta@email.sc.edu"     # the only public contact detail: no street address, no phone
 
-# One canonical headshot, reused on every profile. TODO (D7): waiting for the photo.
-headshot: ""                     # e.g. images/profile/dikshya-panta-headshot.jpg
-headshot_alt: ""
+# One canonical headshot, reused on every profile. The original stays private in _inbox/;
+# this copy is a square crop, 800 x 800, with no embedded metadata (see docs/customizations.md).
+headshot: "images/profile/dikshya-panta-headshot.jpg"
+headshot_alt: "Portrait of Dikshya Panta"
 
 # Positioning text. TODO (D1, D13): drafted together once Dikshya confirms her 2 or 3 themes.
 themes: []                       # 2 or 3 topics, in her own words
@@ -42,6 +43,7 @@ education:
     end: "2028-12"
     expected: true
     advisor: "Dr. Sicheng Wang"
+    advisor_url: "https://sc.edu/study/colleges_schools/artsandsciences/geography/our_people/our_people_directory/wang_sicheng.php"
     proposal_defended: "2026-08-12"
     thesis_label: "Dissertation"
     thesis: "Thermal Landscapes of Urban Mobility: Personal Heat Exposure, Physiological Strain, and Built Environment Modifiers During Routine Walking"
@@ -72,7 +74,7 @@ profiles:
   researchgate: "https://www.researchgate.net/profile/Dikshya-Panta-2"
   github: "https://github.com/Dikshya-Panta"
   usc_directory: "https://sc.edu/study/colleges_schools/artsandsciences/geography/our_people/graduate_students/"
-  semantic_scholar: ""           # TODO: look up her Semantic Scholar author page
+  semantic_scholar: "https://www.semanticscholar.org/author/2405932463"   # author ID 2405932463 is on all three of her indexed papers
   youtube: ""                    # TODO (D12): channel does not exist yet
 
 # Pages about teams or projects she belongs to (not identity links).

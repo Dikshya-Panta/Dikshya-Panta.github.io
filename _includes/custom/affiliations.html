@@ -1,8 +1,11 @@
 {%- comment -%}
   Lab and advisor list for the Research page, from _data/identity.yml (CLAUDE.md rule A4).
+  The advisor's name links to the advisor's directory page when identity.yml has advisor_url.
   WordPress equivalent: a reusable block or shortcode that reads the Person settings.
 {%- endcomment -%}
 {%- assign me = site.data.identity -%}
 {%- assign phd = me.education | where: "degree", "Ph.D." | first -%}
+{%- assign advisor_text = phd.advisor -%}
+{%- if phd.advisor_url -%}{%- capture advisor_text -%}[{{ phd.advisor }}]({{ phd.advisor_url }}){%- endcapture -%}{%- endif -%}
 - [{{ me.lab.name }}]({{ me.lab.url }}), {{ me.lab.department }}
-- {{ phd.degree }} advisor: {{ phd.advisor }}
+- {{ phd.degree }} advisor: {{ advisor_text }}
