@@ -2,35 +2,12 @@
 layout: archive
 title: "Publications"
 permalink: /publications/
+description: "Journal articles, conference papers, and reports by Dikshya Panta."
 author_profile: true
+last_modified_at: 2026-12-11
 ---
 
-{% if site.author.googlescholar %}
-  <div class="wordwrap">You can also find my articles on <a href="{{site.author.googlescholar}}">my Google Scholar profile</a>.</div>
-{% endif %}
+Papers are also listed on [Google Scholar]({{ site.data.identity.profiles.google_scholar }}).
 
-{% include base_path %}
-
-<!-- New style rendering if publication categories are defined -->
-{% if site.publication_category %}
-  {% for category in site.publication_category  %}
-    {% assign title_shown = false %}
-    {% for post in site.publications reversed %}
-      {% if post.category != category[0] %}
-        {% continue %}
-      {% endif %}
-      {% unless title_shown %}
-        <h2>{{ category[1].title }}</h2><hr />
-        {% assign title_shown = true %}
-      {% endunless %}
-      {% include archive-single.html %}
-    {% endfor %}
-  {% endfor %}
-{% else %}
-  {% for post in site.publications reversed %}
-    {% include archive-single.html %}
-  {% endfor %}
-{% endif %}
-
-
-
+{% assign papers = site.publications | sort: "date" | reverse %}
+{% for post in papers %}{% include archive-single.html %}{% else %}Publication pages are coming soon. In the meantime, see the [CV](/cv/).{% endfor %}

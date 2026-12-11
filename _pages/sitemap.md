@@ -2,34 +2,42 @@
 layout: archive
 title: "Sitemap"
 permalink: /sitemap/
+description: "A list of every page, blog post, publication, and talk on Dikshya Panta's website."
 author_profile: true
+last_modified_at: 2026-12-11
 ---
 
-{% include base_path %}
+Search engines can read the [XML sitemap](/sitemap.xml).
 
-A list of all the posts and pages found on the site. For you robots out there, there is an [XML version]({{ base_path }}/sitemap.xml) available for digesting as well.
+## Pages
 
-<h2>Pages</h2>
-{% include archive-pages.html %}
-
-<h2>Posts</h2>
-{% for post in site.posts %}
-  {% include archive-single.html %}
+{% assign listed = site.pages | where_exp: "p", "p.title and p.sitemap != false" | sort: "title" -%}
+{% for p in listed -%}
+- [{{ p.title }}]({{ p.url | relative_url }})
 {% endfor %}
 
-{% capture written_label %}'None'{% endcapture %}
+{% assign papers = site.publications | sort: "date" | reverse -%}
+{% if papers.size > 0 %}
+## Publications
 
-{% for collection in site.collections %}
-{% unless collection.output == false or collection.label == "posts" %}
-  {% capture label %}{{ collection.label }}{% endcapture %}
-  {% if label != written_label %}
-  <h2>{{ label }}</h2>
-  {% capture written_label %}{{ label }}{% endcapture %}
-  {% endif %}
-{% endunless %}
-{% for post in collection.docs %}
-  {% unless collection.output == false or collection.label == "posts" %}
-  {% include archive-single.html %}
-  {% endunless %}
+{% for p in papers -%}
+- [{{ p.title }}]({{ p.url | relative_url }})
 {% endfor %}
+{% endif %}
+
+{% assign talks = site.talks | sort: "date" | reverse -%}
+{% if talks.size > 0 %}
+## Talks and posters
+
+{% for p in talks -%}
+- [{{ p.title }}]({{ p.url | relative_url }})
 {% endfor %}
+{% endif %}
+
+{% if site.posts.size > 0 %}
+## Blog posts
+
+{% for p in site.posts -%}
+- [{{ p.title }}]({{ p.url | relative_url }})
+{% endfor %}
+{% endif %}

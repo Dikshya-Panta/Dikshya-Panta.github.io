@@ -1,0 +1,8 @@
+{%- comment -%}
+  Lab and advisor list for the Research page, from _data/identity.yml (CLAUDE.md rule A4).
+  WordPress equivalent: a reusable block or shortcode that reads the Person settings.
+{%- endcomment -%}
+{%- assign me = site.data.identity -%}
+{%- assign phd = me.education | where: "degree", "Ph.D." | first -%}
+- [{{ me.lab.name }}]({{ me.lab.url }}), {{ me.lab.department }}
+- {{ phd.degree }} advisor: {{ phd.advisor }}

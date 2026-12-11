@@ -2,63 +2,31 @@
 layout: archive
 title: "CV"
 permalink: /cv/
+description: "Curriculum vitae of Dikshya Panta, Ph.D. Candidate in Geography at the University of South Carolina: education, publications, talks, and teaching."
 author_profile: true
-redirect_from:
-  - /resume
+last_modified_at: 2026-12-11
 ---
 
-{% include base_path %}
+[todo-cv-pdf]: # (TODO D7: add a PDF download link once Dikshya clears _inbox/CV.pdf for publishing as /files/dikshya-panta-cv.pdf. The PDF must stay free of any street address or phone number.)
 
-Education
-======
-* Ph.D in Version Control Theory, GitHub University, 2018 (expected)
-* M.S. in Jekyll, GitHub University, 2014
-* B.S. in GitHub, GitHub University, 2012
+## Education
 
-Work experience
-======
-* Spring 2024: Academic Pages Collaborator
-  * GitHub University
-  * Duties includes: Updates and improvements to template
-  * Supervisor: The Users
+{% for edu in site.data.identity.education -%}
+- **{{ edu.degree }}, {{ edu.field }}**, {{ edu.institution }}, {{ edu.place }} ({{ edu.start | slice: 0, 4 }} to {{ edu.end | slice: 0, 4 }}{% if edu.expected %}, expected{% endif %}){% if edu.advisor %}. Advisor: {{ edu.advisor }}{% endif %}{% if edu.notes %}. {{ edu.notes }}{% endif %}{% if edu.proposal_defended %}. Proposal defended {{ edu.proposal_defended | date: "%B %-d, %Y" }}{% endif %}{% if edu.thesis %}. {{ edu.thesis_label }}: *{{ edu.thesis }}*{% endif %}.
+{% endfor %}
 
-* Fall 2015: Research Assistant
-  * GitHub University
-  * Duties included: Merging pull requests
-  * Supervisor: Professor Hub
+{% assign papers = site.publications | sort: "date" | reverse -%}
+{% if papers.size > 0 %}
+## Publications
 
-* Summer 2015: Research Assistant
-  * GitHub University
-  * Duties included: Tagging issues
-  * Supervisor: Professor Git
-  
-Skills
-======
-* Skill 1
-* Skill 2
-  * Sub-skill 2.1
-  * Sub-skill 2.2
-  * Sub-skill 2.3
-* Skill 3
+<ul>{% for post in papers %}{% include archive-single-cv.html %}{% endfor %}</ul>
+{% endif %}
 
-Publications
-======
-  <ul>{% for post in site.publications reversed %}
-    {% include archive-single-cv.html %}
-  {% endfor %}</ul>
-  
-Talks
-======
-  <ul>{% for post in site.talks reversed %}
-    {% include archive-single-talk-cv.html  %}
-  {% endfor %}</ul>
-  
-Teaching
-======
-  <ul>{% for post in site.teaching reversed %}
-    {% include archive-single-cv.html %}
-  {% endfor %}</ul>
-  
-Service and leadership
-======
-* Currently signed in to 43 different slack teams
+{% assign talks = site.talks | sort: "date" | reverse -%}
+{% if talks.size > 0 %}
+## Talks and posters
+
+<ul>{% for post in talks %}{% include archive-single-talk-cv.html %}{% endfor %}</ul>
+{% endif %}
+
+Teaching experience is on the [Teaching](/teaching/) page.

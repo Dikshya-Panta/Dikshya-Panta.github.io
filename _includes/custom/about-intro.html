@@ -1,0 +1,20 @@
+{%- comment -%}
+  Home page body. Everything comes from _data/identity.yml (CLAUDE.md rule A4); nothing is hard-coded.
+  Until the one-liner and bios are approved (TODO D1, D13) it shows the one sentence the facts support.
+  WordPress equivalent: the home page content, filled from the site's Person settings (or a shortcode).
+{%- endcomment -%}
+{%- assign me = site.data.identity -%}
+{% if me.one_liner != blank %}{{ me.one_liner }}{% else %}{{ me.name }} is a {{ me.title }} in {{ me.field }} at the {{ me.organization }}.{% endif %}
+{% if me.bio_long != blank %}
+
+{{ me.bio_long }}
+{% endif %}
+{%- assign latest = site.posts | slice: 0, 3 -%}
+{% if latest.size > 0 %}
+
+## Latest updates
+
+{% for post in latest -%}
+- [{{ post.title }}]({{ post.url | relative_url }}), {{ post.date | date: "%B %-d, %Y" }}
+{% endfor %}
+{% endif %}
