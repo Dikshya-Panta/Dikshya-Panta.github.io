@@ -44,12 +44,18 @@ This file is public (it is visible on GitHub, not on the website). It holds no p
 | HTML sitemap | `_pages/sitemap.md` | The template footer links to `/sitemap/`; the page lists every page, paper, talk and post | An HTML sitemap block or plugin |
 | Hidden notes | All pages | A TODO is written as `[todo-id]: # (text)`, which no visitor sees. The checker lists them all and fails if a note would show on the page. | Not needed; the notes are removed before the content is imported |
 
+## Images
+
+| File | What it is | WordPress replacement |
+|---|---|---|
+| `images/profile/dikshya-panta-headshot.jpg` | The one canonical headshot. A square crop of Dikshya's own portrait (the original stays in the private `_inbox/` folder), resized to 800 x 800 and saved as a JPEG with no embedded metadata, under 300 KB. It replaces the template's grey placeholder `images/profile.png`, which was deleted. | The Media Library image used for the author avatar and the Person settings |
+
 ## Template behaviour to know about (nothing changed)
 
 | Item | What happens | What to do |
 |---|---|---|
 | MathJax | The template's footer hook (`_includes/footer/custom.html`) loads MathJax on every page. It is a large script and A5 does not allow editing that file. | Leave it, or ask Dikshya to approve a logged change that removes it. |
 | Share image | `images/og-image.png` is the template's "Academic Pages" card. | Replace it in task P2-03 (the template's `scripts/make-og-image.py` can draw a new one). The checker flags it. |
-| Placeholder avatar | `images/profile.png` is a grey silhouette. | Replace it when the headshot arrives (D7), and set `headshot` in `identity.yml`. |
+| Download Paper label | The template's `_includes/components/citations.html` prints a Recommended citation line and a link labelled Download Paper for `paperurl`. The label is hard-coded and A5 does not allow editing that file. | Where a DOI leads to a paywall, `paperurl` points to the free full text instead (see `content-model.md`). |
 | Talk type line | The template's talk layout prints the talk type only from a field named `talk_type`; the content model uses `type` (rule A2), which the lists read. | Until a layout change is approved, state the type in the first sentence of each talk page. |
 | Sass deprecation warnings | The build prints Sass warnings from the template's own styles. | Ignore; they come from the theme, not from this site. |

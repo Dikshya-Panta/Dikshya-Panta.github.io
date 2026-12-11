@@ -59,8 +59,8 @@ COLLECTIONS = {
     dir: '_publications',
     url: ->(slug) { "/publications/#{slug}/" },
     required: %w[title collection permalink date last_modified_at description excerpt authors venue venue_type
-                 doi paperurl citation keywords],
-    optional: %w[volume issue pages pdf redirect_from]
+                 paperurl citation keywords],
+    optional: %w[volume issue pages doi pdf redirect_from]
   },
   'talks' => {
     dir: '_talks',
@@ -224,6 +224,7 @@ def check_identity_mirror
     'ORCID' => [author['orcid'], profiles['orcid']],
     'Google Scholar' => [author['googlescholar'], profiles['google_scholar']],
     'ResearchGate' => [author['researchgate'], profiles['researchgate']],
+    'Semantic Scholar' => [author['semantic'].to_s, profiles['semantic_scholar'].to_s],
     'GitHub' => [author['github'], profiles['github'].to_s.split('/').last],
     'LinkedIn' => [author['linkedin'], profiles['linkedin'].to_s.split('/').last]
   }
@@ -232,6 +233,13 @@ def check_identity_mirror
   end
   check(IDENTITY['name'] == 'Dikshya Panta', 'name is spelled Dikshya Panta', "identity.yml name is #{IDENTITY['name'].inspect}")
   check(IDENTITY['email'] == author['email'] && !IDENTITY['email'].to_s.empty?, 'one public contact email', 'public contact email is missing or inconsistent')
+
+  unless blank?(IDENTITY['headshot'])
+    check(File.file?(File.join(ROOT, IDENTITY['headshot'])), "headshot file exists (#{IDENTITY['headshot']})", "headshot file #{IDENTITY['headshot']} is missing")
+    check(!blank?(IDENTITY['headshot_alt']), 'headshot has alt text', 'headshot_alt is empty')
+    check(author['avatar'] == IDENTITY['headshot'].delete_prefix('images/'), 'sidebar avatar is the headshot',
+          "sidebar avatar #{author['avatar'].inspect} is not the headshot (expected #{IDENTITY['headshot'].delete_prefix('images/')})")
+  end
 
   # Gaps that wait for Dikshya. They are notes, not failures.
   %w[headshot themes one_liner bio_short bio_medium bio_long].each do |key|
@@ -325,7 +333,7 @@ def check_collection_source(src, spec, slugs)
   check(front['description'].to_s.length <= DESC_LIMIT, "#{label}: description within #{DESC_LIMIT} characters", "#{label}: description is #{front['description'].to_s.length} characters (limit #{DESC_LIMIT})")
   if kind == 'publications'
     if front['title'].to_s.length > TITLE_LIMIT
-      note("#{label}: title is #{front['title'].to_s.length} characters. A full paper title cannot be cut to #{TITLE_LIMIT}; see the open question in docs/content-model.md")
+      ok("#{label}: full paper title of #{front['title'].to_s.length} characters (accepted: long paper titles are fine, docs/content-model.md)")
     end
   else
     check(front['title'].to_s.length <= TITLE_LIMIT, "#{label}: title within #{TITLE_LIMIT} characters", "#{label}: title is #{front['title'].to_s.length} characters (limit #{TITLE_LIMIT})")
@@ -353,10 +361,13 @@ def check_collection_fields(label, front, kind)
   case kind
   when 'publications'
     check(VENUE_TYPES.include?(front['venue_type']), "#{label}: venue_type is valid", "#{label}: venue_type must be one of #{VENUE_TYPES.join(', ')}")
-    check(front['doi'].to_s.match?(%r{\A10\.\d{4,9}/\S+\z}), "#{label}: doi looks like a DOI", "#{label}: doi #{front['doi'].inspect} is not in the form 10.xxxx/xxxxx")
+    # A DOI is optional (a thesis or a report has none), but when there is one it must be well formed and cited.
+    unless blank?(front['doi'])
+      check(front['doi'].to_s.match?(%r{\A10\.\d{4,9}/\S+\z}), "#{label}: doi looks like a DOI", "#{label}: doi #{front['doi'].inspect} is not in the form 10.xxxx/xxxxx")
+      note("#{label}: citation does not contain the DOI link") unless front['citation'].to_s.include?("https://doi.org/#{front['doi']}")
+    end
     check(front['paperurl'].to_s.start_with?('https://'), "#{label}: paperurl is https", "#{label}: paperurl must start with https://")
-    check(Array(front['keywords']).size >= 3, "#{label}: three or more keywords", "#{label}: keywords should hold at least three terms") unless Array(front['keywords']).size >= 3
-    note("#{label}: citation does not contain the DOI link") unless front['citation'].to_s.include?(front['doi'].to_s)
+    check(Array(front['keywords']).size >= 3, "#{label}: three or more keywords", "#{label}: keywords should hold at least three terms")
     unless blank?(front['pdf'])
       check(File.file?(File.join(ROOT, front['pdf'].to_s.delete_prefix('/'))), "#{label}: pdf file exists", "#{label}: pdf #{front['pdf']} is not in files/")
     end
@@ -370,7 +381,7 @@ def check_collection_body(label, body, kind)
   case kind
   when 'publications'
     %w[Summary].each { |h| check(headings.include?(h), "#{label}: has ## #{h}", "#{label}: missing ## #{h}") }
-    ['Key findings', 'Abstract', 'Cite this'].each { |h| check(headings.include?(h), "#{label}: has ## #{h}", "#{label}: missing ## #{h}") }
+    ['Key findings', 'Abstract', 'Cite this', 'Links'].each { |h| check(headings.include?(h), "#{label}: has ## #{h}", "#{label}: missing ## #{h}") }
     check(body.include?('```bibtex'), "#{label}: has a BibTeX block", "#{label}: missing the ```bibtex block under ## Cite this")
   when 'posts'
     words = body.split.size
@@ -476,6 +487,7 @@ def check_docs
     customizations = read_text(custom_path)
     customs = Dir.glob('*', base: File.join(ROOT, '_includes', 'custom')).sort.map { |name| "_includes/custom/#{name}" }
     customs += ['scripts/check-site.rb']
+    customs << IDENTITY['headshot'] unless blank?(IDENTITY['headshot'])
     missing = customs.reject { |path| customizations.include?(path) }
     check(missing.empty?, "customizations.md lists all #{customs.size} custom files", "customizations.md does not list: #{missing.join(', ')}")
   end
@@ -548,7 +560,7 @@ def check_built_site
     if title.length > TITLE_LIMIT
       source_title = h1s.first&.text.to_s
       if source_title.length > TITLE_LIMIT
-        note("#{url}: <title> is #{title.length} characters (the long paper title cannot be cut)")
+        ok("#{url}: <title> is #{title.length} characters because the paper title is long (accepted, docs/content-model.md)")
       else
         bad("#{url}: <title> is #{title.length} characters (limit #{TITLE_LIMIT})")
       end
@@ -634,6 +646,8 @@ def check_links(pages)
       else
         path, fragment = target
         if path == page.url && fragment
+          next if fragment.empty? # href="#" is a valid link to the top of the page (the theme's disabled pager buttons)
+
           broken << "#{page.url}: anchor ##{fragment} does not exist on the page" unless ids.include?(fragment) || page.doc.at_css("a[name='#{fragment}']")
           next
         end

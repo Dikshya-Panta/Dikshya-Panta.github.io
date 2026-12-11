@@ -8,11 +8,11 @@ This file is public (it is visible on GitHub, not on the website). It holds no p
 
 | Kind | Format |
 |---|---|
-| Date | `YYYY-MM-DD`, for example `2026-12-11` |
+| Date | `YYYY-MM-DD`, for example `2026-12-11`. When only the month is known, use the first day of that month; when only the year is known, use January 1. The citation text shows only what is known. |
 | List | A YAML list. Authors and keywords are lists, never one comma-separated string. |
 | Slug | Lowercase letters, digits and hyphens. 3 to 6 meaningful words, no dates, unique across the site, never changed after publishing. |
 | URL | Lowercase, hyphens between words, trailing slash. Files such as PDFs keep their extension. |
-| Text length | `description` is 155 characters or fewer. `title` is 60 characters or fewer (see the open question at the end for paper titles). |
+| Text length | `description` is 155 characters or fewer. `title` is 60 characters or fewer, except a publication's title, which is the full paper title (see the decision at the end). |
 | Hidden note | `[todo-id]: # (text)` on its own line. The text holds no quote marks and no brackets, because kramdown shows the note on the page if it does. |
 
 ## Pages (`_pages/<name>.md`)
@@ -55,7 +55,7 @@ URL: `/publications/<slug>/`. The date in the file name is the publication date 
 | `title` | Full paper title | Post title |
 | `collection` | Always `publications` | The post type itself |
 | `permalink` | `/publications/<slug>/` | Post slug |
-| `date` | Publication date | Publish date |
+| `date` | Publication date: the online date when it is known, otherwise the issue date (see Formats for month-only dates) | Publish date |
 | `last_modified_at` | Last meaningful edit | Modified date |
 | `description` | Meta description for search results | SEO plugin meta description |
 | `excerpt` | One or two plain-language sentences for the Publications list | Post excerpt |
@@ -65,8 +65,8 @@ URL: `/publications/<slug>/`. The date in the file name is the publication date 
 | `volume` | Volume, or empty | Text field |
 | `issue` | Issue, or empty | Text field |
 | `pages` | Page range or article number, or empty | Text field |
-| `doi` | Bare DOI, for example `10.xxxx/xxxxx` | Text field; feeds the DOI link and the Highwire tags |
-| `paperurl` | The DOI link, or the cleared PDF if one is hosted | URL field |
+| `doi` | Bare DOI, for example `10.xxxx/xxxxx`. Empty when the work has none (a thesis or a report). | Text field; feeds the DOI link and the Highwire tags |
+| `paperurl` | The DOI link; or the best free full-text page when the DOI leads to a paywall (for example the USC Scholar Commons record); or the repository page of a work without a DOI; or the cleared PDF if one is hosted | URL field |
 | `pdf` | `/files/<name>.pdf`, only if sharing the PDF is allowed; otherwise empty | File field (Media Library URL) |
 | `citation` | APA reference. The journal name may use `<i>`; nothing else may use HTML. | Text field |
 | `keywords` | List of keywords | Taxonomy `publication_keyword`, or tags |
@@ -114,6 +114,6 @@ One entry per YouTube video, newest first. Videos have no page of their own; the
 | `_data/navigation.yml` | The menu, in display order | Appearance, Menus |
 | `_data/videos.yml` | The video list | See Videos above |
 
-## Open question: paper titles and the 60-character rule
+## Decision: paper titles and the 60-character rule
 
-Rule A6 asks for a title of 60 characters or fewer. A full paper title is often longer (more than 100 characters in some cases) and cannot be cut without misrepresenting the paper, and it is also what people type into a search engine. Current handling: a publication's `title` is the full paper title, the browser title is `title - Dikshya Panta`, and the checker reports a warning, not a failure, for publication pages. Google shortens long titles in results on its own. If Dikshya prefers a short search title, a new field (for example `seo_title`) would have to be added here first, and the theme would need a logged change to use it. The WordPress equivalent is the SEO title field of the SEO plugin.
+Rule A6 asks for a title of 60 characters or fewer. A full paper title is often longer (more than 100 characters in some cases), cannot be cut without misrepresenting the paper, and is what people type into a search engine. Dikshya decided on December 11, 2026 that long paper titles are fine. So a publication's `title` is the full paper title as the publisher prints it, the browser title is `title - Dikshya Panta`, and the checker accepts long titles on publication pages only. Google shortens long titles in results on its own. If a short search title is ever wanted, a new field (for example `seo_title`) must be added here first, and the theme would need a logged change to use it. The WordPress equivalent is the SEO title field of the SEO plugin.
