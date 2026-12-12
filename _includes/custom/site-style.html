@@ -19,6 +19,14 @@
     var dark = saved === "dark" || (saved !== "light" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
     if (dark) { document.documentElement.setAttribute("data-theme", "dark"); }
   })();
+  /* Until the theme's menu script has sorted the links, keep them hidden (section 3 of the styles), so the bar does not
+     rearrange on screen. They show when the page is ready, or after four seconds if a script is slow or blocked. */
+  (function (root) {
+    var show = function () { root.classList.remove("dp-menu-wait"); };
+    root.classList.add("dp-menu-wait");
+    document.addEventListener("DOMContentLoaded", show);
+    setTimeout(show, 4000);
+  })(document.documentElement);
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -136,6 +144,12 @@ a:hover { color: var(--dp-sea-deep); }
 blockquote { border-left: 3px solid var(--dp-teal); color: var(--dp-ink-2); }
 
 /* 3. Menu bar */
+.greedy-nav .visible-links li:first-child { text-wrap: nowrap; }   /* the name stays on one line */
+.dp-menu-wait .greedy-nav .visible-links li:not(:first-child),
+.dp-menu-wait .greedy-nav__toggle { visibility: hidden; }
+@media (max-width: 47.99em) {
+  body { padding-top: 63.5px; }    /* the bar's height on phones; the theme reserves 70px, then its script corrects it */
+}
 .masthead { background: var(--dp-paper); }
 .masthead::after { background: var(--dp-rule); }
 .greedy-nav a { font-size: 0.95rem; font-weight: 600; }
@@ -170,7 +184,12 @@ blockquote { border-left: 3px solid var(--dp-teal); color: var(--dp-ink-2); }
 .author__urls.social-icons a:hover { color: var(--dp-sea); }
 .author__urls.social-icons i,
 .page__footer-follow .social-icons i { color: var(--dp-ink-2); }
-.author__urls.social-icons i { text-indent: 0; }   /* icons are inline blocks: do not inherit the hanging indent */
+.author__urls.social-icons i {
+  display: inline-block;
+  width: 1.25em;                   /* reserved before the icon fonts arrive */
+  text-align: center;
+  text-indent: 0;                  /* do not inherit the hanging indent */
+}
 .author__urls.social-icons .ai-orcid { color: var(--dp-orcid); }
 
 @media (min-width: 57.8125em) {
