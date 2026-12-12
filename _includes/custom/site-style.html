@@ -6,6 +6,8 @@
   mobility and wayfinding) and Source Serif 4 for reading text. Both come from Google Fonts.
   Colour: the ColorBrewer YlGnBu ramp (Cynthia Brewer), a standard sequential palette for thematic maps.
   The headshot sits inside one thin ring in the link colour.
+  The font stylesheet loads before the first paint on purpose. Loading it later was tried on Dec 11, 2026: the first text
+  came sooner, but the main paragraph was redrawn when the fonts arrived, and Lighthouse performance fell from 97 to 74.
 
   WordPress equivalent: theme.json (palette, font families, sizes) plus a short custom stylesheet.
 {%- endcomment -%}
@@ -20,8 +22,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap"></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
 <style>
 /* Local stand-ins, sized to the web fonts, so text keeps its place while the fonts load. */
 @font-face { font-family: "Source Serif Fallback"; font-weight: 400; src: local("Georgia"); size-adjust: 102.6%; }
