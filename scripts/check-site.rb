@@ -11,6 +11,7 @@
 #   bundle exec ruby scripts/check-site.rb --strict     # items that wait for a later phase fail too (use before go-live)
 #   bundle exec ruby scripts/check-site.rb --verbose    # also list every PASS
 #   bundle exec ruby scripts/check-site.rb --no-git     # skip the git history checks
+#   bundle exec ruby scripts/check-site.rb --site=DIR   # check a build in another folder, so a running preview can stay up
 #
 # Levels
 #   PASS   the rule holds
@@ -31,7 +32,7 @@ require 'uri'
 require 'yaml'
 
 ROOT    = File.expand_path('..', __dir__)
-SITE    = File.join(ROOT, '_site')
+SITE    = File.expand_path(ARGV.find { |arg| arg.start_with?('--site=') }&.delete_prefix('--site=') || '_site', ROOT)
 STRICT  = ARGV.include?('--strict')
 VERBOSE = ARGV.include?('--verbose')
 NO_GIT  = ARGV.include?('--no-git')

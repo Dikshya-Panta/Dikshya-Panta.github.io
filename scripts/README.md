@@ -18,7 +18,8 @@ bundle exec ruby scripts/check-site.rb
 ```
 
 Options: `--strict` (items that belong to a later phase also fail; use before
-go-live), `--verbose` (list every pass), `--no-git` (skip the git checks).
+go-live), `--verbose` (list every pass), `--no-git` (skip the git checks),
+`--site=DIR` (check a build in another folder, so a running preview can stay up).
 The exit code is 1 if any rule is broken. Requires only the gems already in the
 `Gemfile` bundle (Nokogiri comes with `jemoji`). Logged in `docs/customizations.md`.
 
