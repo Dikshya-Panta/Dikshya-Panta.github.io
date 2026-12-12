@@ -2,18 +2,19 @@
   One JSON-LD block per page (CLAUDE.md rule A6), built from _data/identity.yml and the page's front matter.
   Home: ProfilePage about the Person. Paper: ScholarlyArticle, or Thesis. Post: BlogPosting. Talk: Event.
   Videos: CollectionPage with VideoObjects. List pages: CollectionPage with their items. Anything else: WebPage.
-  Every string goes through jsonify, and "<" becomes <, so no text can close the script tag.
+  Every string goes through jsonify, and "<" becomes \u003c, so no text can close the script tag.
+  Google wants dateModified, a post's datePublished and a video's uploadDate with a time and time zone.
   WordPress equivalent: the SEO plugin's schema settings (Person, Article, Video, Event), or a small theme function.
 {%- endcomment -%}
 {%- assign me = site.data.identity -%}
 {%- assign root = site.url | append: site.baseurl -%}
 {%- assign home_url = root | append: "/" -%}
 {%- assign page_url = page.url | replace: "/index.html", "/" | prepend: root -%}
-{%- assign title = page.title | default: site.title | strip_html | strip | jsonify | replace: "<", "<" -%}
-{%- assign desc = page.description | default: site.description | strip_html | strip | jsonify | replace: "<", "<" -%}
+{%- assign title = page.title | default: site.title | strip_html | strip | jsonify | replace: "<", "\u003c" -%}
+{%- assign desc = page.description | default: site.description | strip_html | strip | jsonify | replace: "<", "\u003c" -%}
 {%- assign modified = page.last_modified_at | default: page.date -%}
 {%- capture person -%}{"@type":"Person","@id":{{ home_url | append: "#person" | jsonify }},"name":{{ me.name | jsonify }},"url":{{ home_url | jsonify }}{% if me.profiles.orcid != blank %},"sameAs":{{ me.profiles.orcid | jsonify }}{% endif %}}{%- endcapture -%}
-{%- capture basics -%}"url":{{ page_url | jsonify }},"name":{{ title }},"description":{{ desc }},"inLanguage":"en"{% if modified %},"dateModified":{{ modified | date: "%Y-%m-%d" | jsonify }}{% endif %}{%- endcapture -%}
+{%- capture basics -%}"url":{{ page_url | jsonify }},"name":{{ title }},"description":{{ desc }},"inLanguage":"en"{% if modified %},"dateModified":{{ modified | date_to_xmlschema | jsonify }}{% endif %}{%- endcapture -%}
 <script type="application/ld+json">
 {%- if page.url == "/" -%}
   {%- assign past = "" | split: "" -%}
@@ -24,7 +25,7 @@
   {%- endfor -%}
 {"@context":"https://schema.org","@type":"ProfilePage","@id":{{ page_url | append: "#webpage" | jsonify }},{{ basics }},
 "isPartOf":{"@type":"WebSite","@id":{{ home_url | append: "#website" | jsonify }},"name":{{ site.title | jsonify }},"url":{{ home_url | jsonify }}},
-"mainEntity":{"@type":"Person","@id":{{ home_url | append: "#person" | jsonify }},"name":{{ me.name | jsonify }},"givenName":{{ me.given_name | jsonify }},"familyName":{{ me.family_name | jsonify }},"url":{{ home_url | jsonify }},"image":{{ me.headshot | prepend: "/" | prepend: root | jsonify }},"jobTitle":{{ me.title | jsonify }},"description":{{ me.one_liner | jsonify | replace: "<", "<" }},"email":{{ me.email | prepend: "mailto:" | jsonify }},
+"mainEntity":{"@type":"Person","@id":{{ home_url | append: "#person" | jsonify }},"name":{{ me.name | jsonify }},"givenName":{{ me.given_name | jsonify }},"familyName":{{ me.family_name | jsonify }},"url":{{ home_url | jsonify }},"image":{{ me.headshot | prepend: "/" | prepend: root | jsonify }},"jobTitle":{{ me.title | jsonify }},"description":{{ me.one_liner | jsonify | replace: "<", "\u003c" }},"email":{{ me.email | prepend: "mailto:" | jsonify }},
 "affiliation":{"@type":"CollegeOrUniversity","name":{{ me.organization | jsonify }},"department":{"@type":"Organization","name":{{ me.department | jsonify }}}},
 "alumniOf":[{% for edu in past %}{"@type":"CollegeOrUniversity","name":{{ edu.institution | jsonify }}}{% unless forloop.last %},{% endunless %}{% endfor %}],
 "knowsAbout":{{ me.themes | jsonify }},"identifier":{{ me.profiles.orcid | jsonify }},"sameAs":{{ same | jsonify }}}}
@@ -34,7 +35,7 @@
   {%- assign parts = content | split: 'id="abstract"' -%}
   {%- if parts.size > 1 -%}
     {%- assign after = parts[1] | split: "</h2>" -%}
-    {%- assign abstract = after[1] | split: "<h2" | first | strip_html | replace: "&lt;", "<" | replace: "&gt;", ">" | replace: "&amp;", "&" | normalize_whitespace | strip | jsonify | replace: "<", "<" -%}
+    {%- assign abstract = after[1] | split: "<h2" | first | strip_html | replace: "&lt;", "<" | replace: "&gt;", ">" | replace: "&amp;", "&" | normalize_whitespace | strip | jsonify | replace: "<", "\u003c" -%}
   {%- endif -%}
 {"@context":"https://schema.org","@type":{% if page.venue_type == "thesis" %}"Thesis"{% else %}"ScholarlyArticle"{% endif %},"@id":{{ page_url | append: "#paper" | jsonify }},"mainEntityOfPage":{{ page_url | jsonify }},"headline":{{ title }},{{ basics }},
 "author":[{% for author in page.authors %}{% if author == me.name %}{{ person }}{% else %}{"@type":"Person","name":{{ author | jsonify }}}{% endif %}{% unless forloop.last %},{% endunless %}{% endfor %}],
@@ -48,16 +49,16 @@
 {%- if abstract != "" and abstract != '""' %}"abstract":{{ abstract }},{% endif -%}
 "keywords":{{ page.keywords | join: ", " | jsonify }}}
 {%- elsif page.collection == "posts" -%}
-{"@context":"https://schema.org","@type":"BlogPosting","@id":{{ page_url | append: "#post" | jsonify }},"mainEntityOfPage":{{ page_url | jsonify }},"headline":{{ title }},{{ basics }},"author":{{ person }},"datePublished":{{ page.date | date: "%Y-%m-%d" | jsonify }},"image":{{ root | append: "/images/og-image.png" | jsonify }}{% if page.tags.size > 0 %},"keywords":{{ page.tags | join: ", " | jsonify }}{% endif %}}
+{"@context":"https://schema.org","@type":"BlogPosting","@id":{{ page_url | append: "#post" | jsonify }},"mainEntityOfPage":{{ page_url | jsonify }},"headline":{{ title }},{{ basics }},"author":{{ person }},"datePublished":{{ page.date | date_to_xmlschema | jsonify }},"image":{{ root | append: "/images/og-image.png" | jsonify }}{% if page.tags.size > 0 %},"keywords":{{ page.tags | join: ", " | jsonify }}{% endif %}}
 {%- elsif page.collection == "talks" -%}
 {"@context":"https://schema.org","@type":"Event","@id":{{ page_url | append: "#talk" | jsonify }},{{ basics }},"startDate":{{ page.date | date: "%Y-%m-%d" | jsonify }},"location":{"@type":"Place","name":{{ page.location | jsonify }},"address":{{ page.location | jsonify }}},"superEvent":{"@type":"Event","name":{{ page.venue | jsonify }}},"performer":[{% for author in page.authors %}{% if author == me.name %}{{ person }}{% else %}{"@type":"Person","name":{{ author | jsonify }}}{% endif %}{% unless forloop.last %},{% endunless %}{% endfor %}]}
 {%- elsif page.url == "/videos/" and site.data.videos.size > 0 -%}
-{"@context":"https://schema.org","@type":"CollectionPage","@id":{{ page_url | append: "#webpage" | jsonify }},{{ basics }},"hasPart":[{% for video in site.data.videos %}{"@type":"VideoObject","name":{{ video.title | jsonify }},"description":{{ video.description | jsonify }},"uploadDate":{{ video.date | date: "%Y-%m-%d" | jsonify }},"thumbnailUrl":{{ video.id | prepend: "https://i.ytimg.com/vi/" | append: "/hqdefault.jpg" | jsonify }},"embedUrl":{{ video.id | prepend: "https://www.youtube-nocookie.com/embed/" | jsonify }}{% if video.duration != blank %},"duration":{{ video.duration | jsonify }}{% endif %}}{% unless forloop.last %},{% endunless %}{% endfor %}]}
+{"@context":"https://schema.org","@type":"CollectionPage","@id":{{ page_url | append: "#webpage" | jsonify }},{{ basics }},"hasPart":[{% for video in site.data.videos %}{"@type":"VideoObject","name":{{ video.title | jsonify }},"description":{{ video.description | jsonify }},"uploadDate":{{ video.date | date_to_xmlschema | jsonify }},"thumbnailUrl":{{ video.id | prepend: "https://i.ytimg.com/vi/" | append: "/hqdefault.jpg" | jsonify }},"embedUrl":{{ video.id | prepend: "https://www.youtube-nocookie.com/embed/" | jsonify }}{% if video.duration != blank %},"duration":{{ video.duration | jsonify }}{% endif %}}{% unless forloop.last %},{% endunless %}{% endfor %}]}
 {%- elsif page.url == "/publications/" or page.url == "/talks/" or page.url == "/blog/" -%}
   {%- if page.url == "/publications/" -%}{%- assign items = site.publications | sort: "date" | reverse -%}
   {%- elsif page.url == "/talks/" -%}{%- assign items = site.talks | sort: "date" | reverse -%}
   {%- else -%}{%- assign items = site.posts -%}{%- endif -%}
-{"@context":"https://schema.org","@type":"CollectionPage","@id":{{ page_url | append: "#webpage" | jsonify }},{{ basics }}{% if items.size > 0 %},"mainEntity":{"@type":"ItemList","numberOfItems":{{ items.size }},"itemListElement":[{% for item in items %}{"@type":"ListItem","position":{{ forloop.index }},"url":{{ item.url | prepend: root | jsonify }},"name":{{ item.title | jsonify | replace: "<", "<" }}}{% unless forloop.last %},{% endunless %}{% endfor %}]}{% endif %}}
+{"@context":"https://schema.org","@type":"CollectionPage","@id":{{ page_url | append: "#webpage" | jsonify }},{{ basics }}{% if items.size > 0 %},"mainEntity":{"@type":"ItemList","numberOfItems":{{ items.size }},"itemListElement":[{% for item in items %}{"@type":"ListItem","position":{{ forloop.index }},"url":{{ item.url | prepend: root | jsonify }},"name":{{ item.title | jsonify | replace: "<", "\u003c" }}}{% unless forloop.last %},{% endunless %}{% endfor %}]}{% endif %}}
 {%- else -%}
 {"@context":"https://schema.org","@type":"WebPage","@id":{{ page_url | append: "#webpage" | jsonify }},{{ basics }}{% if page.url == "/research/" or page.url == "/teaching/" or page.url == "/cv/" %},"about":{{ person }}{% endif %}}
 {%- endif -%}

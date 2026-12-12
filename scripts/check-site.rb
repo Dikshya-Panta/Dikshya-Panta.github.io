@@ -664,7 +664,10 @@ def check_structured_data(pages)
     with_data += 1 unless blocks.empty?
     bad("#{page.url}: #{blocks.size} JSON-LD blocks (A6 allows one)") if blocks.size > 1
     blocks.each do |block|
-      JSON.parse(block.text)
+      stamp = JSON.parse(block.text)['dateModified'].to_s
+      timed = stamp.match?(/\A\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:Z|[+-]\d\d:\d\d)\z/)
+      bad("#{page.url}: JSON-LD dateModified #{stamp.inspect} needs a time and time zone (Google Rich Results Test)") unless timed
+      bad("#{page.url}: JSON-LD holds a raw less-than sign; seo-jsonld.html must escape it so text cannot close the script tag") if block.text.include?('<')
     rescue JSON::ParserError => e
       bad("#{page.url}: JSON-LD does not parse (#{e.message[0, 80]})")
     end
