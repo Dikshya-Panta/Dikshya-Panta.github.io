@@ -282,9 +282,10 @@ body { padding-bottom: 0; margin-bottom: 0 !important; }   /* the theme script a
 .page__footer a:hover { color: var(--dp-sea); }
 .page__footer-copyright { font-size: 0.8rem; }
 
-/* 8. Motion: the theme fades the page in; skip that for people who ask for less motion. */
+/* 8. Motion: the theme starts every page invisible and fades it in (its "intro" animation). Wherever animations are
+   paused, for example in Google's test tool, the page stayed blank, so the content is simply visible from the start. */
+@keyframes intro { from, to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  .masthead, #main { animation: none; }
   html { scroll-behavior: auto; }
 }
 </style>
