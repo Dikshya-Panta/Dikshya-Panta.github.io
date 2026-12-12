@@ -1,0 +1,58 @@
+---
+layout: null
+permalink: /llms.txt
+sitemap: false
+---
+{%- assign me = site.data.identity -%}
+{%- assign root = site.url | append: site.baseurl -%}
+# {{ me.name }}
+
+> {{ me.one_liner }}
+
+Affiliation: {{ me.department }}, {{ me.organization }}, {{ me.location }}.
+
+## Research themes
+{% for theme in me.themes %}
+- {{ theme }}
+{%- endfor %}
+
+## Publications
+{% assign papers = site.publications | sort: "date" | reverse -%}
+{%- for paper in papers %}
+- [{{ paper.title }}]({{ root }}{{ paper.url }}): {{ paper.description }} {% if paper.venue_type == "thesis" %}Thesis, {% endif %}{{ paper.venue }}, {{ paper.date | date: "%Y" }}.{% if paper.doi != blank %} DOI: https://doi.org/{{ paper.doi }}{% endif %}
+{%- endfor %}
+{% assign talks = site.talks | sort: "date" | reverse -%}
+{%- if talks.size > 0 %}
+## Talks and posters
+{% for talk in talks %}
+- [{{ talk.title }}]({{ root }}{{ talk.url }}): {{ talk.type }}, {{ talk.venue }}, {{ talk.location }}, {{ talk.date | date: "%B %Y" }}.
+{%- endfor %}
+{% endif %}
+## Pages
+{% assign slugs = "research,publications,teaching,cv" | split: "," -%}
+{%- for slug in slugs -%}
+{%- assign path = "/" | append: slug | append: "/" -%}
+{%- assign target = site.pages | where: "url", path | first -%}
+{%- if target %}
+- [{{ target.title }}]({{ root }}{{ target.url }}): {{ target.description }}
+{%- endif -%}
+{%- endfor %}
+
+## Profiles
+{% for profile in me.profiles -%}
+{%- if profile[1] != blank -%}
+{%- case profile[0] -%}
+{%- when "orcid" -%}{%- assign label = "ORCID" -%}
+{%- when "google_scholar" -%}{%- assign label = "Google Scholar" -%}
+{%- when "linkedin" -%}{%- assign label = "LinkedIn" -%}
+{%- when "researchgate" -%}{%- assign label = "ResearchGate" -%}
+{%- when "github" -%}{%- assign label = "GitHub" -%}
+{%- when "semantic_scholar" -%}{%- assign label = "Semantic Scholar" -%}
+{%- when "youtube" -%}{%- assign label = "YouTube" -%}
+{%- else -%}{%- assign label = "" -%}
+{%- endcase -%}
+{%- if label != "" %}
+- [{{ label }}]({{ profile[1] }})
+{%- endif -%}
+{%- endif -%}
+{%- endfor %}

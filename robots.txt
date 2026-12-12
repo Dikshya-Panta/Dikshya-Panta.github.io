@@ -1,0 +1,24 @@
+---
+layout: null
+permalink: /robots.txt
+sitemap: false
+---
+# Everyone may crawl this site, AI assistants included.
+User-agent: *
+Allow: /
+
+# AI crawlers, allowed by name so the intent is clear
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+User-agent: Meta-ExternalAgent
+Allow: /
+
+Sitemap: {{ site.url }}{{ site.baseurl }}/sitemap.xml

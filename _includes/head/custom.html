@@ -22,7 +22,10 @@
 <link rel="icon" href="{{ base_path }}/images/favicon.ico"/>
 <meta name="theme-color" content="var(--global-bg-color)"/>
 
-<!-- Site design (logged in docs/customizations.md) -->
+<!-- Site design, sharing tags, Google Scholar tags and structured data (logged in docs/customizations.md) -->
 {% include custom/site-style.html %}
+{% include custom/social-meta.html %}
+{% include custom/scholar-meta.html %}
+{% include custom/seo-jsonld.html %}
 
 <!-- end custom head snippets -->

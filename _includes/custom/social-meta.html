@@ -1,0 +1,14 @@
+{%- comment -%}
+  Sharing tags the theme's seo.html leaves out, so links look right on LinkedIn, X, and elsewhere.
+  The theme writes og:title, og:url and og:image on every page, og:description only for pages with an excerpt,
+  and og:type only for dated pages. This adds the rest. The share image is images/og-image.png.
+  WordPress equivalent: the SEO plugin's social settings.
+{%- endcomment -%}
+{%- unless page.excerpt or site.og_description %}
+<meta property="og:description" content="{{ page.description | default: site.description | strip_html | strip | escape_once }}">
+{%- endunless %}
+{%- unless page.date %}
+<meta property="og:type" content="{% if page.url == '/' %}profile{% else %}website{% endif %}">
+{%- endunless %}
+<meta property="og:image:alt" content="{{ site.data.identity.name }}, {{ site.data.identity.title }} in {{ site.data.identity.field }}, {{ site.data.identity.organization }}">
+<meta name="twitter:card" content="summary_large_image">
