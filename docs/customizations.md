@@ -59,6 +59,7 @@ This file is public (it is visible on GitHub, not on the website). It holds no p
 
 | File | What it is | WordPress replacement |
 |---|---|---|
+| `images/profile/dikshya-panta-headshot-400.jpg` | The same headshot at 400 x 400 (22 KB) for the profile column, which shows it at up to 198 px. Search engines and the share card keep using the 800-pixel file. | A thumbnail size of the same Media Library image |
 | `images/og-image.png` | The default share image: name, role, themes and headshot, drawn by `scripts/make-og-image.py` | The SEO plugin's default social image |
 | `images/profile/dikshya-panta-headshot.jpg` | The one canonical headshot. A square crop of Dikshya's own portrait (the original stays in the private `_inbox/` folder), resized to 800 x 800 and saved as a JPEG with no embedded metadata, under 300 KB. It replaces the template's grey placeholder `images/profile.png`, which was deleted. | The Media Library image used for the author avatar and the Person settings |
 
@@ -75,6 +76,8 @@ All of it lives in `_includes/custom/site-style.html`; no template file was edit
 | Profile column on desktop | Sticky instead of fixed, so it stays in view while reading and stops where the page ends; long lines wrap instead of being cut off | With the fixed column, location lines were cut off and the footer covered the last links | Sidebar styles in the child theme |
 | Footer | Part of the page at every width | The theme pinned it over the bottom of the screen on desktop, hiding about 120 px of reading space | Footer template part |
 | Motion | The theme's fade-in is skipped when the visitor asks for reduced motion | Accessibility | Same CSS |
+| Faster first view | jQuery loads with `defer` (in the head hook), the Google Fonts stylesheet loads without holding up the page, and resized local fallback fonts keep the text in place until the web fonts arrive | Google's Lighthouse report (Dec 11, 2026): these files delayed the first view by about a second on a slow phone | The theme's own script loading; fonts through `theme.json` |
+| Light or dark from the start | A short script in `site-style.html` sets the colour mode before anything is drawn, by the theme's own rules | With faster loading, dark mode would flash white first | The theme's dark style variation |
 | Menu button name | A short script names the theme's icon-only menu button "More menu links" for screen readers | Lighthouse accessibility check (Dec 11, 2026): the template gives it no name | The theme's menu block already names its button |
 
 ## Template behaviour to know about (nothing changed)

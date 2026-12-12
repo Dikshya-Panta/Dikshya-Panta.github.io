@@ -9,10 +9,26 @@
 
   WordPress equivalent: theme.json (palette, font families, sizes) plus a short custom stylesheet.
 {%- endcomment -%}
+<script>
+  /* Choose light or dark before the first paint, by the theme script's own rules, so dark mode does not flash white. */
+  (function () {
+    var saved = null;
+    try { saved = localStorage.getItem("theme"); } catch (error) { /* storage blocked: use the device setting */ }
+    var dark = saved === "dark" || (saved !== "light" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+    if (dark) { document.documentElement.setAttribute("data-theme", "dark"); }
+  })();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap"></noscript>
 <style>
+/* Local stand-ins, sized to the web fonts, so text keeps its place while the fonts load. */
+@font-face { font-family: "Source Serif Fallback"; font-weight: 400; src: local("Georgia"); size-adjust: 102.6%; }
+@font-face { font-family: "Source Serif Fallback"; font-weight: 600 700; src: local("Georgia Bold"), local("Georgia-Bold"); size-adjust: 87.5%; }
+@font-face { font-family: "Overpass Fallback"; font-weight: 400; src: local("Arial"), local("ArialMT"); size-adjust: 100.2%; }
+@font-face { font-family: "Overpass Fallback"; font-weight: 600 700; src: local("Arial Bold"), local("Arial-BoldMT"); size-adjust: 97%; }
+
 /* 1. Colour and type tokens */
 :root {
   --dp-paper: #ffffff;
@@ -26,8 +42,8 @@
   --dp-mist: #eef5f8;
   --dp-select: #c7e9b4;
   --dp-orcid: #a6ce39;
-  --dp-sans: "Overpass", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --dp-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --dp-sans: "Overpass", "Overpass Fallback", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --dp-serif: "Source Serif 4", "Source Serif Fallback", Georgia, "Times New Roman", serif;
 }
 html[data-theme="dark"] {
   --dp-paper: #101c28;
@@ -272,9 +288,9 @@ body { padding-bottom: 0; margin-bottom: 0 !important; }   /* the theme script a
 }
 </style>
 <script>
-  /* The menu measures its items when the page loads; measure again once the web fonts are in. */
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(function () { window.dispatchEvent(new Event("resize")); });
+  /* The menu measures its items when the page loads; measure again whenever web fonts finish loading. */
+  if (document.fonts && document.fonts.addEventListener) {
+    document.fonts.addEventListener("loadingdone", function () { window.dispatchEvent(new Event("resize")); });
   }
   /* The theme's menu button holds only an icon; give it a name for screen readers. */
   document.addEventListener("DOMContentLoaded", function () {
