@@ -1,99 +1,110 @@
 #!/usr/bin/env python3
-"""Generate the default 1200x630 OG image for Academic Pages (academicpages.github.io).
+"""Draw the default share image, images/og-image.png (1200 x 630).
 
-Pillow-only, byte-reproducible. Clean academic card matching the template:
-white ground, #36c link-blue accent (the site's favicon/icon color), the site's
-actual favicon logo (images/favicon-512x512.png, the OOjs "academic-progressive"
-icon used across the template), title + subtitle + content pills + domain chip.
+It is the card people see when a page of the site is shared on LinkedIn, X, or in a chat. The name, title, field,
+university, research themes and headshot come from _data/identity.yml and the address from _config.yml, so the card
+never drifts from the site. The colours match _includes/custom/site-style.html.
 
-Usage:
-    python3 scripts/make-og-image.py
+Run from anywhere; needs Pillow and PyYAML:
 
-The script writes images/og-image.png. Requires Pillow and a TrueType font
-(default DejaVu Sans; override the font directory with FONT_DIR).
+    python scripts/make-og-image.py
+
+Fonts: Segoe UI on Windows, DejaVu Sans on Linux. Set FONT_DIR to a folder holding the same file names to override.
 """
 import os
+from pathlib import Path
+
+import yaml
 from PIL import Image, ImageDraw, ImageFont
 
-REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "images" / "og-image.png"
 
-W, H = 1200, 630
-BG = (255, 255, 255)          # white
-BLUE = (51, 102, 204)         # #36c accent
-DARK = (51, 51, 51)           # #333 text
-GREY = (110, 110, 110)        # #6e6e6e subtitle
-LIGHTBLUE = (235, 240, 250)   # chip backing
+WIDTH, HEIGHT = 1200, 630
+PAPER = "#ffffff"
+INK = "#1c2533"
+INK_SOFT = "#4b5767"
+SEA = "#225ea8"
+RULE = "#dbe2e8"
 
-FONT_DIR = os.environ.get("FONT_DIR", "/usr/share/fonts/truetype/dejavu")
+LEFT = 80                       # left edge of the text
+PHOTO_CENTRE = (950, 300)
+PHOTO_RADIUS = 178              # the photo itself
+RING_RADIUS = 190               # one thin ring, with a small gap, like the site's headshot
+LIMIT_BYTES = 300 * 1024        # rule A6
+
+FONT_SETS = [
+    (os.environ.get("FONT_DIR", ""), "segoeui.ttf", "segoeuib.ttf"),
+    (os.environ.get("FONT_DIR", ""), "DejaVuSans.ttf", "DejaVuSans-Bold.ttf"),
+    ("C:/Windows/Fonts", "segoeui.ttf", "segoeuib.ttf"),
+    ("/usr/share/fonts/truetype/dejavu", "DejaVuSans.ttf", "DejaVuSans-Bold.ttf"),
+]
 
 
-def font(size, bold=False):
-    name = "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf"
-    p = os.path.join(FONT_DIR, name)
-    if not os.path.exists(p):
-        p = os.path.join(FONT_DIR, "LiberationSans-Bold.ttf" if bold else "LiberationSans-Regular.ttf")
-    return ImageFont.truetype(p, size)
+def font_files():
+    for folder, regular, bold in FONT_SETS:
+        if folder and (Path(folder) / regular).is_file() and (Path(folder) / bold).is_file():
+            return Path(folder) / regular, Path(folder) / bold
+    raise SystemExit("No fonts found. Set FONT_DIR to a folder with segoeui.ttf and segoeuib.ttf (or DejaVu Sans).")
 
 
-def rounded(d, box, r, fill=None, outline=None, width=1):
-    d.rounded_rectangle(box, radius=r, fill=fill, outline=outline, width=width)
+def circle_photo(path, radius):
+    side = radius * 2
+    photo = Image.open(path).convert("RGB")
+    edge = min(photo.size)
+    left, top = (photo.width - edge) // 2, (photo.height - edge) // 2
+    photo = photo.crop((left, top, left + edge, top + edge)).resize((side, side), Image.Resampling.LANCZOS)
+    scale = 4
+    mask = Image.new("L", (side * scale, side * scale), 0)
+    ImageDraw.Draw(mask).ellipse((0, 0, side * scale, side * scale), fill=255)
+    return photo, mask.resize((side, side), Image.Resampling.LANCZOS)
+
+
+def draw_ring(card, centre, radius, width, colour):
+    scale = 4
+    box = radius + width
+    layer = Image.new("RGBA", (box * 2 * scale, box * 2 * scale), (0, 0, 0, 0))
+    ImageDraw.Draw(layer).ellipse(
+        (width * scale, width * scale, (box * 2 - width) * scale, (box * 2 - width) * scale),
+        outline=colour, width=width * scale)
+    layer = layer.resize((box * 2, box * 2), Image.Resampling.LANCZOS)
+    card.paste(layer, (centre[0] - box, centre[1] - box), layer)
 
 
 def main():
-    img = Image.new("RGB", (W, H), BG)
-    d = ImageDraw.Draw(img)
+    identity = yaml.safe_load((ROOT / "_data" / "identity.yml").read_text(encoding="utf-8"))
+    config = yaml.safe_load((ROOT / "_config.yml").read_text(encoding="utf-8"))
+    address = config["url"].split("://", 1)[1].rstrip("/")
 
-    f_title = font(72, bold=True)
-    f_sub = font(36)
-    f_pill = font(28, bold=True)
-    f_domain = font(30, bold=True)
+    regular, bold = font_files()
+    def face(size, strong=False):
+        return ImageFont.truetype(str(bold if strong else regular), size)
 
-    # Official site logo (top-right): composite the template's real favicon
-    logo_path = os.path.join(REPO_ROOT, "images", "favicon-512x512.png")
-    if os.path.exists(logo_path):
-        logo = Image.open(logo_path).convert("RGBA")
-        logo.thumbnail((210, 210), Image.Resampling.LANCZOS)
-        # Align the logo's top edge with the top of the "Academic Pages" title
-        # (title is drawn at y=32 below), per maintainer review.
-        img.paste(logo, (W - 210 - 70, 14), logo)
-    else:
-        # Fallback: simple graduation-cap motif if the favicon is missing
-        mx, my = W - 230, 130
-        d.polygon([(mx - 90, my), (mx, my - 55), (mx + 90, my), (mx, my + 55)], fill=BLUE)
-        d.polygon([(mx - 90, my), (mx, my + 55), (mx - 90, my + 110), (mx - 180, my + 55)], fill=(130, 160, 215))
-        d.polygon([(mx - 90, my + 110), (mx - 180, my + 55), (mx - 180, my + 110), (mx - 90, my + 165)], fill=(130, 160, 215))
+    card = Image.new("RGB", (WIDTH, HEIGHT), PAPER)
+    draw = ImageDraw.Draw(card)
 
-    # Title + subtitle (left). Vertical rhythm: 44px padding above the title
-    # matches the 44px padding below the footer domain chip (maintainer review
-    # 2026-10-18). Content band 44..586 (542px) split into even 58px gaps.
-    d.text((70, 32), "Academic Pages", font=f_title, fill=DARK)
-    d.text((70, 164), "A Jekyll theme for academic", font=f_sub, fill=GREY)
-    d.text((70, 258), "personal websites", font=f_sub, fill=GREY)
+    draw.text((LEFT - 3, 96), identity["name"], font=face(78, True), fill=INK)
+    draw.text((LEFT, 204), f"{identity['title']} in {identity['field']}", font=face(36), fill=INK_SOFT)
+    draw.text((LEFT, 254), identity["organization"], font=face(32), fill=INK_SOFT)
 
-    # separator
-    d.line([70, 362, W - 70, 362], fill=(230, 230, 230), width=2)
+    y = 336
+    for theme in identity.get("themes", []):
+        draw.ellipse((LEFT, y + 14, LEFT + 11, y + 25), fill=SEA)
+        draw.text((LEFT + 28, y), theme, font=face(29), fill=INK)
+        y += 46
 
-    # content pills
-    pills = ["Publications", "Talks", "Teaching", "Portfolio", "CV"]
-    x = 70
-    y = 422
-    for p_ in pills:
-        fw = d.textlength(p_, font=f_pill) + 44
-        if x + fw > 1130:
-            x = 70
-            y += 74
-        rounded(d, [x, y, x + fw, y + 58], 29, fill=LIGHTBLUE)
-        d.text((x + 22, y + 12), p_, font=f_pill, fill=BLUE)
-        x += fw + 18
+    draw.line((LEFT, 520, 700, 520), fill=RULE, width=2)
+    draw.text((LEFT, 540), address, font=face(31, True), fill=SEA)
 
-    # footer domain chip
-    d.textlength("academicpages.github.io", font=f_domain)  # measure
-    d.rounded_rectangle([70, H - 92, 592, H - 44], 24, fill=DARK)
-    d.text((104, H - 84), "academicpages.github.io", font=f_domain, fill=(255, 255, 255))
+    photo, mask = circle_photo(ROOT / identity["headshot"], PHOTO_RADIUS)
+    draw_ring(card, PHOTO_CENTRE, RING_RADIUS, 4, SEA)
+    card.paste(photo, (PHOTO_CENTRE[0] - PHOTO_RADIUS, PHOTO_CENTRE[1] - PHOTO_RADIUS), mask)
 
-    out = os.path.join(REPO_ROOT, "images", "og-image.png")
-    img.save(out, "PNG")
-    print("wrote", os.path.normpath(out), img.size)
+    card.save(OUT, "PNG", optimize=True)
+    if OUT.stat().st_size > LIMIT_BYTES:
+        card.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG).save(
+            OUT, "PNG", optimize=True)
+    print(f"wrote {OUT.relative_to(ROOT).as_posix()} ({OUT.stat().st_size // 1024} KB, {card.width} x {card.height})")
 
 
 if __name__ == "__main__":
