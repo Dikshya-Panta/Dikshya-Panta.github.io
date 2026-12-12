@@ -1,6 +1,6 @@
 # Customizations
 
-Every change made on top of the Academic Pages template is logged here, with its WordPress replacement (CLAUDE.md rule A5). The template's own files under `_layouts/`, `_sass/`, `assets/` and the existing `_includes/` files are not edited. Custom code lives only in the head hook `_includes/head/custom.html` (it holds the template's own jQuery and icon tags, plus four lines that load the site design, sharing tags, Google Scholar tags and structured data) and in new files under `_includes/custom/`.
+Every change made on top of the Academic Pages template is logged here, with its WordPress replacement (CLAUDE.md rule A5). The template's own files under `_layouts/`, `_sass/`, `assets/` and the existing `_includes/` files are not edited, with one exception Dikshya approved on Dec 11, 2026: `_includes/footer/custom.html` (see "Math script" under Design). Custom code lives only in the head hook `_includes/head/custom.html` (it holds the template's own jQuery and icon tags, plus four lines that load the site design, sharing tags, Google Scholar tags and structured data) and in new files under `_includes/custom/`.
 
 This file is public (it is visible on GitHub, not on the website). It holds no private information.
 
@@ -76,15 +76,15 @@ All of it lives in `_includes/custom/site-style.html`; no template file was edit
 | Profile column on desktop | Sticky instead of fixed, so it stays in view while reading and stops where the page ends; long lines wrap instead of being cut off | With the fixed column, location lines were cut off and the footer covered the last links | Sidebar styles in the child theme |
 | Footer | Part of the page at every width | The theme pinned it over the bottom of the screen on desktop, hiding about 120 px of reading space | Footer template part |
 | Motion | The theme's fade-in is skipped when the visitor asks for reduced motion | Accessibility | Same CSS |
-| Faster first view | jQuery loads with `defer` (in the head hook), the Google Fonts stylesheet loads without holding up the page, and resized local fallback fonts keep the text in place until the web fonts arrive | Google's Lighthouse report (Dec 11, 2026): these files delayed the first view by about a second on a slow phone | The theme's own script loading; fonts through `theme.json` |
+| Faster first view | jQuery loads with `defer` (in the head hook), and resized local fallback fonts keep the text in place until the web fonts arrive. The font stylesheet still loads before the first paint: loading it later redrew the main paragraph and lowered the Lighthouse performance score from 97 to 74. | Google's Lighthouse report (Dec 11, 2026): jQuery delayed the first view by up to a second on a slow phone | The theme's own script loading; fonts through `theme.json` |
 | Light or dark from the start | A short script in `site-style.html` sets the colour mode before anything is drawn, by the theme's own rules | With faster loading, dark mode would flash white first | The theme's dark style variation |
+| Math script | `_includes/footer/custom.html` loads MathJax only when the page's content holds a formula (kramdown writes `$$...$$` as `\(...)` or `\[...]`) | The template loaded 213 KB on every page, about 23% of each download, though no page has a formula. The theme's documentation names this file as the place for custom scripts. | A math block that loads its script only where it is used |
 | Menu button name | A short script names the theme's icon-only menu button "More menu links" for screen readers | Lighthouse accessibility check (Dec 11, 2026): the template gives it no name | The theme's menu block already names its button |
 
 ## Template behaviour to know about (nothing changed)
 
 | Item | What happens | What to do |
 |---|---|---|
-| MathJax | The template's footer hook (`_includes/footer/custom.html`) loads MathJax on every page. It is a large script and A5 does not allow editing that file. | Leave it, or ask Dikshya to approve a logged change that removes it. |
 | Download Paper label | The template's `_includes/components/citations.html` prints a Recommended citation line and a link labelled Download Paper for `paperurl`. The label is hard-coded and A5 does not allow editing that file. | Where a DOI leads to a paywall, `paperurl` points to the free full text instead (see `content-model.md`). |
 | Talk type line | The template's talk layout prints the talk type only from a field named `talk_type`; the content model uses `type` (rule A2), which the lists read. | Until a layout change is approved, state the type in the first sentence of each talk page. |
 | Sass deprecation warnings | The build prints Sass warnings from the template's own styles. | Ignore; they come from the theme, not from this site. |

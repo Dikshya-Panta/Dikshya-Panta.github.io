@@ -732,6 +732,9 @@ def check_search_and_sharing(pages)
   end
   check(untidy.empty?, "#{pages.size} pages have each sharing tag exactly once", "sharing tags missing or repeated: #{untidy.join('; ')}")
 
+  math = pages.select { |page| page.html.include?('MathJax-script') != page.html.match?(/\\[(\[]/) }.map(&:url)
+  check(math.empty?, 'the math script loads only on pages with a formula', "math script missing or not needed on: #{math.join(', ')}")
+
   card = File.join(ROOT, 'images', 'og-image.png')
   check(File.file?(card) && Digest::SHA256.file(card).hexdigest != TEMPLATE_OG_IMAGE_SHA256, 'the share image is our own card',
         'images/og-image.png is missing or still the template card that says "Academic Pages" (P2-03): run scripts/make-og-image.py')
