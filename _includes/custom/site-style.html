@@ -133,6 +133,7 @@ blockquote { border-left: 3px solid var(--dp-teal); color: var(--dp-ink-2); }
 .masthead__menu-item--lg.selected a { border-bottom-color: transparent; }
 
 /* 4. Profile: name, links, and the headshot inside one thin ring */
+.sidebar div.author__avatar > img { aspect-ratio: 1 / 1; }   /* keeps its place while the photo loads */
 .sidebar .author__name { font-size: 1.15rem; font-weight: 700; color: var(--dp-ink); }
 .sidebar .author__bio { font-size: 0.85rem; line-height: 1.4; color: var(--dp-ink-2); }
 .author__urls.social-icons li {
@@ -275,4 +276,9 @@ body { padding-bottom: 0; margin-bottom: 0 !important; }   /* the theme script a
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(function () { window.dispatchEvent(new Event("resize")); });
   }
+  /* The theme's menu button holds only an icon; give it a name for screen readers. */
+  document.addEventListener("DOMContentLoaded", function () {
+    var toggle = document.querySelector(".greedy-nav__toggle");
+    if (toggle) { toggle.setAttribute("aria-label", "More menu links"); }
+  });
 </script>

@@ -75,6 +75,7 @@ All of it lives in `_includes/custom/site-style.html`; no template file was edit
 | Profile column on desktop | Sticky instead of fixed, so it stays in view while reading and stops where the page ends; long lines wrap instead of being cut off | With the fixed column, location lines were cut off and the footer covered the last links | Sidebar styles in the child theme |
 | Footer | Part of the page at every width | The theme pinned it over the bottom of the screen on desktop, hiding about 120 px of reading space | Footer template part |
 | Motion | The theme's fade-in is skipped when the visitor asks for reduced motion | Accessibility | Same CSS |
+| Menu button name | A short script names the theme's icon-only menu button "More menu links" for screen readers | Lighthouse accessibility check (Dec 11, 2026): the template gives it no name | The theme's menu block already names its button |
 
 ## Template behaviour to know about (nothing changed)
 
