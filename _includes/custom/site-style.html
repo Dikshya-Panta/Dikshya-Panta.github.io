@@ -1,0 +1,319 @@
+{%- comment -%}
+  Site design, layered on the Academic Pages theme without editing its files (CLAUDE.md rule A5).
+  Loaded once, from the head hook _includes/head/custom.html.
+
+  Type: Overpass for headings, menu and labels (an open typeface drawn from US highway signage, a nod to
+  mobility and wayfinding) and Source Serif 4 for reading text. Both come from Google Fonts.
+  Colour: the ColorBrewer YlGnBu ramp (Cynthia Brewer), a standard sequential palette for thematic maps.
+  The one decorative element is the set of contour rings around the headshot (scripts/make-isochrones.py).
+
+  WordPress equivalent: theme.json (palette, font families, sizes) plus a short custom stylesheet.
+{%- endcomment -%}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<style>
+/* 1. Colour and type tokens */
+:root {
+  --dp-paper: #ffffff;
+  --dp-paper-2: #f4f7f9;
+  --dp-ink: #1c2533;
+  --dp-ink-2: #4b5767;
+  --dp-rule: #dbe2e8;
+  --dp-sea: #225ea8;
+  --dp-sea-deep: #253494;
+  --dp-teal: #1d91c0;
+  --dp-mist: #eef5f8;
+  --dp-select: #c7e9b4;
+  --dp-orcid: #a6ce39;
+  --dp-rings: url("{{ '/images/site/isochrones-light.svg' | relative_url }}");
+  --dp-sans: "Overpass", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --dp-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+}
+html[data-theme="dark"] {
+  --dp-paper: #101c28;
+  --dp-paper-2: #0c1620;
+  --dp-ink: #e3e9ef;
+  --dp-ink-2: #a9b6c4;
+  --dp-rule: #263747;
+  --dp-sea: #7cc0e0;
+  --dp-sea-deep: #a8d8ec;
+  --dp-teal: #41b6c4;
+  --dp-mist: #162636;
+  --dp-select: #225ea8;
+  --dp-rings: url("{{ '/images/site/isochrones-dark.svg' | relative_url }}");
+}
+/* The theme's own variables, pointed at the tokens (both modes). */
+:root,
+html[data-theme="dark"] {
+  --global-base-color: var(--dp-sea);
+  --global-bg-color: var(--dp-paper);
+  --global-footer-bg-color: var(--dp-paper-2);
+  --global-border-color: var(--dp-rule);
+  --global-dark-border-color: var(--dp-rule);
+  --global-code-background-color: var(--dp-mist);
+  --global-code-text-color: var(--dp-ink);
+  --global-fig-caption-color: var(--dp-ink-2);
+  --global-link-color: var(--dp-sea);
+  --global-link-color-hover: var(--dp-sea-deep);
+  --global-link-color-visited: var(--dp-sea);
+  --global-masthead-link-color: var(--dp-ink-2);
+  --global-masthead-link-color-hover: var(--dp-sea);
+  --global-text-color: var(--dp-ink);
+  --global-text-color-light: var(--dp-ink-2);
+  --global-thead-color: var(--dp-mist);
+}
+
+/* 2. Type */
+body {
+  font-family: var(--dp-serif);
+  font-optical-sizing: auto;
+  font-size: 1.0625rem;            /* 17px on phones; the theme sets the root size */
+  line-height: 1.65;
+}
+@media (min-width: 48em) {
+  body { font-size: 1rem; }        /* 18px from tablets up */
+}
+h1, h2, h3, h4, h5, h6,
+.masthead__inner-wrap,
+.sidebar, .sidebar p, .sidebar li, .sidebar h3, .author__urls-wrapper,
+.page__footer, .page__meta, .page__date, .page__taxonomy,
+.archive__item-title, .btn, button, input, select, textarea,
+.dp-pub__authors, .dp-pub__venue, .dp-pub__links, .dp-themes {
+  font-family: var(--dp-sans);
+}
+h1, h2, h3, h4, h5, h6 {
+  color: var(--dp-ink);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.page__title {
+  font-size: 1.6rem;
+  line-height: 1.15;
+  margin-bottom: 0.7em;
+}
+@media (min-width: 48em) {
+  .page__title { font-size: 1.9rem; }
+}
+.page:has(.dp-home) .page__title { font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.6rem); }
+h2 { font-size: 1.35rem; margin: 2.2em 0 0.6em; }
+h3 { font-size: 1.1rem; font-weight: 600; margin: 1.8em 0 0.5em; }
+.page__content h2,
+.archive h2 { padding-bottom: 0; border-bottom: 0; }
+.page__inner-wrap,
+.archive { max-width: 44rem; }    /* about 70 characters of reading text */
+
+a { color: var(--dp-sea); }
+a:hover { color: var(--dp-sea-deep); }
+.page__content a,
+.archive a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.page__content a:hover,
+.archive a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--dp-sea); outline-offset: 2px; }
+::selection { background: var(--dp-select); color: var(--dp-ink); }
+.page__content ul li::marker,
+.archive ul li::marker { color: var(--dp-teal); }
+blockquote { border-left: 3px solid var(--dp-teal); color: var(--dp-ink-2); }
+
+/* 3. Menu bar */
+.masthead { background: var(--dp-paper); }
+.masthead::after { background: var(--dp-rule); }
+.greedy-nav a { font-size: 0.95rem; font-weight: 600; }
+.greedy-nav .visible-links li:first-child a {
+  color: var(--dp-ink);
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.masthead__menu-item.selected a,
+.masthead__menu-item.selected a:hover { color: var(--dp-ink); border-bottom-color: var(--dp-sea); }
+.masthead__menu-item--lg.selected a { border-bottom-color: transparent; }
+
+/* 4. Profile: name, links, and the headshot inside its contour rings */
+.sidebar .author__name { font-size: 1.15rem; font-weight: 700; color: var(--dp-ink); }
+.sidebar .author__bio { font-size: 0.85rem; line-height: 1.4; color: var(--dp-ink-2); }
+.author__urls.social-icons li {
+  white-space: normal;
+  padding-left: 1.75em;
+  text-indent: -1.75em;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--dp-ink-2);
+}
+.author__urls.social-icons a {
+  margin-bottom: 0.15rem;
+  padding: 0.15rem 0;
+  font-size: 0.8rem;
+  color: var(--dp-ink);
+}
+.author__urls.social-icons a:hover { color: var(--dp-sea); }
+.author__urls.social-icons i,
+.page__footer-follow .social-icons i { color: var(--dp-ink-2); }
+.author__urls.social-icons i { text-indent: 0; }   /* icons are inline blocks: do not inherit the hanging indent */
+.author__urls.social-icons .ai-orcid { color: var(--dp-orcid); }
+
+@media (min-width: 57.8125em) {
+  .sidebar div.author__avatar {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    max-width: 13rem;
+    aspect-ratio: 1 / 1;
+    margin-bottom: 0.25rem;
+    background: var(--dp-rings) center / contain no-repeat;
+  }
+  .sidebar div.author__avatar > img {
+    width: 76%;
+    max-width: none;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+  }
+  .sidebar .author__name { margin: 0.4rem 0 0.2rem; }
+  .sidebar .author__bio { margin: 0 0 0.9rem; }
+}
+
+/* Phones and tablets: photo beside the name, every profile link visible (no Follow menu). */
+@media (max-width: 57.8125em) {
+  #main { margin-top: 1.25rem; }
+  .sidebar {
+    margin-top: 0;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--dp-rule);
+  }
+  .sidebar [itemtype="http://schema.org/Person"] {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 1rem;
+    align-items: center;
+  }
+  .sidebar div.author__avatar {
+    display: grid;
+    place-items: center;
+    width: 7.5rem;
+    aspect-ratio: 1 / 1;
+    background: var(--dp-rings) center / contain no-repeat;
+  }
+  .sidebar div.author__avatar > img { width: 76%; max-width: none; border-radius: 50%; }
+  .sidebar .author__content { display: block; padding: 0; line-height: 1.3; }
+  .sidebar .author__name { margin: 0; font-size: 1.3rem; }
+  .sidebar .author__bio { margin: 0.3rem 0 0; font-size: 0.95rem; }
+  .author__urls-wrapper { display: block; grid-column: 1 / -1; margin-top: 0.5rem; }
+  .author__urls-wrapper > button { display: none; }
+  .author__urls.social-icons {
+    display: flex !important;      /* the theme script hides the list behind a Follow button */
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    position: static;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    z-index: auto;
+  }
+  .author__urls.social-icons::before,
+  .author__urls.social-icons::after { display: none; }
+  .author__urls.social-icons li { padding: 0; text-indent: 0; }
+  .author__urls.social-icons a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin: 0;
+    font-size: 0.95rem;
+  }
+}
+@media (min-width: 37.5em) and (max-width: 57.8125em) {
+  .sidebar div.author__avatar { width: 8.75rem; }
+}
+
+/* 5. Home page: lead paragraph and research themes */
+.dp-lead { font-size: 1.15em; line-height: 1.6; }
+.dp-themes { list-style: none; margin: 0 0 1rem; padding: 0; }
+.dp-themes li {
+  position: relative;
+  margin: 0.6rem 0;
+  padding-left: 1.9rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--dp-ink);
+}
+.dp-themes li::before {          /* a small two-ring contour, echoing the headshot */
+  content: "";
+  position: absolute;
+  left: 0.25rem;
+  top: 0.32em;
+  width: 0.65rem;
+  height: 0.65rem;
+  border: 2px solid var(--dp-sea);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--dp-paper), 0 0 0 4.5px var(--dp-teal);
+}
+
+/* 6. Publication lists */
+.dp-pub { margin: 0 0 1.75rem; }
+.dp-pub__title {
+  margin: 0 0 0.35rem;
+  font-family: var(--dp-serif);
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+h2.dp-pub__title { font-size: 1.15rem; }
+.page__content .dp-pub__title a,
+.archive .dp-pub__title a { color: var(--dp-ink); text-decoration: none; }
+.page__content .dp-pub__title a:hover,
+.archive .dp-pub__title a:hover { color: var(--dp-sea); text-decoration: underline; text-decoration-thickness: 1px; }
+.dp-pub p { margin: 0; font-size: 0.9rem; line-height: 1.5; color: var(--dp-ink-2); }
+.dp-pub__authors strong { color: var(--dp-ink); font-weight: 600; }
+.dp-pub__venue i { font-family: var(--dp-serif); font-size: 1.04em; }
+.dp-pub p.dp-pub__links { margin-top: 0.3rem; }
+.page__content .dp-pub__links a,
+.archive .dp-pub__links a { margin-right: 1.1rem; font-weight: 600; text-decoration: none; }
+.page__content .dp-pub__links a:hover,
+.archive .dp-pub__links a:hover { text-decoration: underline; }
+
+/* 7. Footer: part of the page at every width (the theme pins it over the bottom of the screen on desktop). */
+body { padding-bottom: 0; }
+/* On desktop the theme fixes the profile column to the window, so a footer in the page slides over its last
+   links. A sticky column stays in view while reading and stops where the page ends, above the footer. */
+@media (min-width: 64em) {
+  .sidebar {
+    position: sticky;
+    top: 5rem;
+    bottom: auto;
+    height: auto;
+    padding-top: 0;
+    overflow: visible;
+  }
+}
+.page__footer {
+  position: relative;
+  bottom: auto;
+  color: var(--dp-ink-2);
+  border-top: 1px solid var(--dp-rule);
+}
+.page__footer a { color: var(--dp-ink-2); }
+.page__footer a:hover { color: var(--dp-sea); }
+.page__footer-copyright { font-size: 0.8rem; }
+
+/* 8. Motion: the theme fades the page in; skip that for people who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .masthead, #main { animation: none; }
+  html { scroll-behavior: auto; }
+}
+</style>
+<script>
+  /* The menu measures its items when the page loads; measure again once the web fonts are in. */
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () { window.dispatchEvent(new Event("resize")); });
+  }
+</script>

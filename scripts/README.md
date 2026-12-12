@@ -27,6 +27,19 @@ GitHub Pages runs on Linux and builds only what is committed. So the checker
 fails a link whose letter case differs from the real file, and a linked file that
 git does not track.
 
+## `make-isochrones.py`
+
+Draws the contour rings that frame the headshot, in light and dark versions
+(`images/site/isochrones-light.svg`, `images/site/isochrones-dark.svg`). The
+colours come from the ColorBrewer YlGnBu ramp. Standard library only; the
+output is the same every time.
+
+```
+python scripts/make-isochrones.py
+```
+
+The stylesheet sizes the photo to 76% of the ring box, so keep `PHOTO_R = 76`.
+
 ## `make-og-image.py`
 
 Generates the default Open Graph / social preview image at
