@@ -61,6 +61,7 @@
   --dp-serif: "Source Serif 4", "Source Serif Fallback", "Source Serif Fallback Noto", Georgia, "Times New Roman", serif;
 }
 html[data-theme="dark"] {
+  color-scheme: dark;              /* scrollbars follow the page */
   --dp-paper: #101c28;
   --dp-paper-2: #0c1620;
   --dp-ink: #e3e9ef;
@@ -287,6 +288,14 @@ h2.dp-pub__title { font-size: 1.15rem; }
 /* Share buttons on paper pages: the brand blue and violet, darkened until white text is readable on them. */
 .btn--bluesky { background-color: #0b63c5; }
 .btn--mastodon { background-color: #5352e0; }
+.btn--x { background-color: #225ea8; }   /* the theme gives X no colour, so in dark mode it took the pale link colour */
+
+/* Code boxes (the BibTeX on paper pages): the theme's code colours are too pale on this background, some in light mode, some in dark. */
+.highlight span[class] { color: var(--dp-ink-2); }        /* field names, punctuation, comments */
+.highlight span:is(.s, .s1, .s2, .sb, .sc, .sd, .se, .sh, .si, .sr, .ss, .sx, .m, .mf, .mh, .mi, .mo) { color: var(--dp-sea); }   /* text, numbers */
+.highlight span:is(.k, .kc, .kd, .kn, .kp, .kr, .kt, .nb, .nc, .nd, .nf, .nt, .ow) { color: var(--dp-sea-deep); }   /* entry types, keywords, functions */
+div.highlighter-rouge::before,
+figure.highlight::before { background-color: transparent; color: var(--dp-ink-2); }   /* the corner icon; its tab stayed white in dark mode */
 
 /* 7. Footer: part of the page at every width (the theme pins it over the bottom of the screen on desktop). */
 body { padding-bottom: 0; margin-bottom: 0 !important; }   /* the theme script adds room for a pinned footer */
