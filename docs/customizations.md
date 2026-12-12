@@ -39,7 +39,8 @@ This file is public (it is visible on GitHub, not on the website). It holds no p
 | Excluded from the build | `_config.yml` (`exclude:`) | `CLAUDE.md`, `SITE_PLAN.md`, `docs/`, `_inbox/`, `README.md`, `scripts/` and the lock files never reach the website | Not needed |
 | Windows timezone data | `Gemfile` (`tzinfo-data`) | Windows has no timezone database, so Jekyll cannot build locally without it. Linux, including GitHub Actions, ignores the line. | Not needed |
 | Deploy from `main` | `.github/workflows/jekyll.yml` | The template deploys from its own default branch name; this repository uses `main`. The template's other workflows were removed. | Hosting setup |
-| Custom domain | `CNAME` | Serves the site on `dikshyapanta.com` | DNS and hosting setup |
+| Published by GitHub Actions | Repository settings, Pages, Source: GitHub Actions | GitHub's own branch builder uses Jekyll 3.10, which cannot read this theme's styles, so it failed on every push. Only `.github/workflows/jekyll.yml` builds and publishes the site. | Not needed |
+| Custom domain | `CNAME`, and repository settings, Pages, Custom domain | Serves the site on `dikshyapanta.com`, with `www` redirecting to it. With GitHub Actions as the source, the domain comes from the settings; the `CNAME` file records it. | DNS and hosting setup |
 
 ## Pages
 
