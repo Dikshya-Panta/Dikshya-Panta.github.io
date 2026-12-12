@@ -20,7 +20,7 @@ repository               : "Dikshya-Panta/Dikshya-Panta.github.io"
 #               If a field is blank the icon and link will not appear, otherwise it will be shown.
 author:
   # Biographic information
-  avatar           : "profile/dikshya-panta-headshot.jpg" # the theme adds /images/ in front; mirrors headshot in _data/identity.yml
+  avatar           : "profile/dikshya-panta-headshot-400.jpg" # the theme adds /images/ in front; mirrors headshot_small in _data/identity.yml
   name             : "Dikshya Panta"
   pronouns         :
   bio              : "Ph.D. Candidate in Geography"

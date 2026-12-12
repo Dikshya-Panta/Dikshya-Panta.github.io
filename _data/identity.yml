@@ -20,6 +20,7 @@ email: "dpanta@email.sc.edu"     # the only public contact detail: no street add
 # One canonical headshot, reused on every profile. The original stays private in _inbox/;
 # this copy is a square crop, 800 x 800, with no embedded metadata (see docs/customizations.md).
 headshot: "images/profile/dikshya-panta-headshot.jpg"
+headshot_small: "images/profile/dikshya-panta-headshot-400.jpg"   # the profile column shows it at up to 198 px (400 px covers high-resolution screens)
 headshot_alt: "Portrait of Dikshya Panta"
 
 # Positioning text (SITE_PLAN section 3).

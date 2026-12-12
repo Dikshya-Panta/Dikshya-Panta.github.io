@@ -238,8 +238,10 @@ def check_identity_mirror
   unless blank?(IDENTITY['headshot'])
     check(File.file?(File.join(ROOT, IDENTITY['headshot'])), "headshot file exists (#{IDENTITY['headshot']})", "headshot file #{IDENTITY['headshot']} is missing")
     check(!blank?(IDENTITY['headshot_alt']), 'headshot has alt text', 'headshot_alt is empty')
-    check(author['avatar'] == IDENTITY['headshot'].delete_prefix('images/'), 'sidebar avatar is the headshot',
-          "sidebar avatar #{author['avatar'].inspect} is not the headshot (expected #{IDENTITY['headshot'].delete_prefix('images/')})")
+    small = blank?(IDENTITY['headshot_small']) ? IDENTITY['headshot'] : IDENTITY['headshot_small']
+    check(File.file?(File.join(ROOT, small)), "sidebar photo exists (#{small})", "sidebar photo #{small} is missing")
+    check(author['avatar'] == small.delete_prefix('images/'), 'sidebar avatar is the headshot',
+          "sidebar avatar #{author['avatar'].inspect} is not the headshot (expected #{small.delete_prefix('images/')})")
   end
 
   # Gaps that wait for Dikshya. They are notes, not failures.
