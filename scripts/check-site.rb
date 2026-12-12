@@ -16,7 +16,7 @@
 #   PASS   the rule holds
 #   FAIL   a rule that applies today is broken (exit code 1)
 #   WARN   worth a look, not a broken rule
-#   LATER  belongs to a later phase of SITE_PLAN.md (JSON-LD, robots.txt, llms.txt, share image); FAIL with --strict
+#   LATER  belongs to a later phase of SITE_PLAN.md (analytics); FAIL with --strict
 #   INFO   a note, for example a TODO that waits for Dikshya
 #
 # This is a project tool, not part of the website. _config.yml keeps it out of the build (exclude: scripts/).
@@ -647,6 +647,7 @@ def check_built_site
   ok("#{pages.size} built pages checked") if pages.any?
 
   check_structured_data(pages)
+  check_search_and_sharing(pages)
   check_links(pages)
   check_sitemap(pages)
   check_navigation(pages)
@@ -668,12 +669,79 @@ def check_structured_data(pages)
       bad("#{page.url}: JSON-LD does not parse (#{e.message[0, 80]})")
     end
   end
-  if with_data.zero?
-    later('no page has JSON-LD yet (P2-04 home, P2-05 publications, P2-06 posts and videos)')
-  else
-    ok("#{with_data} of #{pages.size} pages have exactly one JSON-LD block")
-    later("#{pages.size - with_data} pages still have no JSON-LD") if with_data < pages.size
+  without = pages.select { |page| page.doc.css('script[type="application/ld+json"]').empty? }.map(&:url)
+  check(without.empty?, "#{with_data} of #{pages.size} pages have exactly one JSON-LD block", "no JSON-LD on: #{without.join(', ')}")
+end
+
+# What search engines, Google Scholar, social networks and AI assistants read (P2-03 to P2-06, P3-01, P3-02).
+AI_CRAWLERS = %w[GPTBot OAI-SearchBot ChatGPT-User ClaudeBot Claude-SearchBot Claude-User PerplexityBot Google-Extended
+                 Applebot-Extended CCBot Meta-ExternalAgent].freeze
+SHARING_TAGS = %w[og:title og:description og:url og:image og:type].freeze
+VENUE_TAGS = %w[citation_journal_title citation_conference_title citation_dissertation_institution].freeze
+
+def json_ld(page)
+  block = page&.doc&.at_css('script[type="application/ld+json"]')
+  block && JSON.parse(block.text)
+rescue JSON::ParserError
+  nil
+end
+
+def meta_contents(page, name) = page.doc.css("meta[name='#{name}']").map { |tag| tag['content'].to_s }
+
+def check_search_and_sharing(pages)
+  section 'Search, sharing and AI (structured data, Google Scholar tags, sharing tags, robots.txt, llms.txt)'
+  by_url = pages.to_h { |page| [page.url, page] }
+  papers = load_sources.select { |src| src[:kind] == 'publications' && src[:front] }.map { |src| src[:front] }
+
+  home = json_ld(by_url['/'])
+  person = home && home['mainEntity']
+  check(home && home['@type'] == 'ProfilePage' && person && person['@type'] == 'Person' && person['name'] == IDENTITY['name'],
+        "home: ProfilePage about #{IDENTITY['name']}", 'home: JSON-LD must be a ProfilePage whose mainEntity is the Person (P2-04)')
+  profiles = (IDENTITY['profiles'] || {}).reject { |key, url| blank?(url) || key == 'usc_directory' }.values
+  lacking = profiles - Array(person && person['sameAs'])
+  check(lacking.empty?, "home: all #{profiles.size} profile links are in sameAs", "home: sameAs lacks #{lacking.join(', ')}")
+
+  papers.each do |front|
+    page = by_url[front['permalink']]
+    next bad("#{front['permalink']}: not in the build") unless page
+
+    data = json_ld(page)
+    authors = Array(front['authors'])
+    in_order = data && Array(data['author']).map { |author| author['name'] } == authors
+    check(data && %w[ScholarlyArticle Thesis].include?(data['@type']) && in_order && !blank?(data['abstract']),
+          "#{page.url}: structured data names every author in order and carries the abstract",
+          "#{page.url}: JSON-LD must be a ScholarlyArticle or Thesis with every author in order and the abstract (P2-05)")
+    check(meta_contents(page, 'citation_title') == [front['title']] && meta_contents(page, 'citation_author') == authors &&
+          meta_contents(page, 'citation_publication_date').size == 1,
+          "#{page.url}: Google Scholar title, authors and date", "#{page.url}: citation_title, citation_author or citation_publication_date does not match the front matter")
+    check(VENUE_TAGS.sum { |name| meta_contents(page, name).size } == 1, "#{page.url}: Google Scholar venue", "#{page.url}: needs exactly one of #{VENUE_TAGS.join(', ')}")
+    check(meta_contents(page, 'citation_doi') == [front['doi']].reject { |doi| blank?(doi) }, "#{page.url}: Google Scholar DOI", "#{page.url}: citation_doi does not match the front matter")
+    check(meta_contents(page, 'citation_pdf_url').empty? == blank?(front['pdf']), "#{page.url}: citation_pdf_url only with a hosted PDF", "#{page.url}: citation_pdf_url must appear exactly when a PDF is hosted here")
   end
+
+  untidy = pages.filter_map do |page|
+    wrong = SHARING_TAGS.reject { |tag| page.doc.css("meta[property='#{tag}']").size == 1 }
+    wrong << 'twitter:card' unless meta_contents(page, 'twitter:card').size == 1
+    "#{page.url} (#{wrong.join(', ')})" unless wrong.empty?
+  end
+  check(untidy.empty?, "#{pages.size} pages have each sharing tag exactly once", "sharing tags missing or repeated: #{untidy.join('; ')}")
+
+  card = File.join(ROOT, 'images', 'og-image.png')
+  check(File.file?(card) && Digest::SHA256.file(card).hexdigest != TEMPLATE_OG_IMAGE_SHA256, 'the share image is our own card',
+        'images/og-image.png is missing or still the template card that says "Academic Pages" (P2-03): run scripts/make-og-image.py')
+
+  robots = File.join(SITE, 'robots.txt')
+  rules = File.file?(robots) ? read_text(robots) : ''
+  unnamed = AI_CRAWLERS.reject { |bot| rules.match?(/^User-agent:\s*#{Regexp.escape(bot)}\s*$/i) }
+  open = rules.match?(/^Sitemap:\s*#{Regexp.escape(ORIGIN)}\/sitemap\.xml\s*$/i) && !rules.match?(/^Disallow:\s*\S/i)
+  check(open && unnamed.empty?, 'robots.txt allows everyone, names the AI crawlers and points to the sitemap',
+        "robots.txt is missing, blocks something, or does not name the sitemap or these crawlers: #{unnamed.join(', ')} (P3-01)")
+
+  llms = File.join(SITE, 'llms.txt')
+  guide = File.file?(llms) ? read_text(llms) : ''
+  absent = papers.map { |front| "#{ORIGIN}#{front['permalink']}" }.reject { |url| guide.include?(url) }
+  check(guide.include?(IDENTITY['one_liner'].to_s) && !guide.empty? && absent.empty?, "llms.txt has the one-liner and all #{papers.size} papers",
+        "llms.txt is missing, lacks the one-liner, or lacks #{absent.join(', ')} (P3-02)")
 end
 
 def check_links(pages)
@@ -818,19 +886,7 @@ def check_images
 end
 
 def check_later_phases(pages)
-  section 'Later phases (P2 and P3). These pass or fail only with --strict'
-  robots = File.join(SITE, 'robots.txt')
-  if File.file?(robots) && read_text(robots).match?(/^Sitemap:\s*#{Regexp.escape(ORIGIN)}\/sitemap\.xml/i)
-    later('robots.txt only points to the sitemap; the full policy (all AI crawlers allowed, SITE_PLAN 6.1) is P3-01')
-  else
-    later('robots.txt is missing or does not name the sitemap (P3-01)')
-  end
-  later('no llms.txt yet (P3-02)') unless File.file?(File.join(SITE, 'llms.txt'))
-  og = File.join(ROOT, 'images', 'og-image.png')
-  if File.file?(og) && Digest::SHA256.file(og).hexdigest == TEMPLATE_OG_IMAGE_SHA256
-    later('the default share image (images/og-image.png) is still the template card that says "Academic Pages" (P2-03)')
-  end
-  later('no headshot yet, so the sidebar shows the template silhouette (D7)') if blank?(IDENTITY['headshot'])
+  section 'Later phases. These pass or fail only with --strict'
   later('no analytics yet (P2-08, decision D3)') unless pages.any? { |page| page.html.match?(/goatcounter|plausible|googletagmanager|cloudflareinsights/i) }
 end
 

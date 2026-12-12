@@ -6,10 +6,11 @@ Nothing in this folder is published on the website (`_config.yml` excludes it).
 ## `check-site.rb`
 
 Checks the source files and the built site against the rules in `CLAUDE.md`
-(A1 to A7): titles and descriptions, canonical URLs, one H1 per page, JSON-LD,
-URL patterns, links (also their letter case, and linked files that git does not
-track), the sitemap, privacy, the content model, and the git
-history. It only reads; it never changes a file.
+(A1 to A7): titles and descriptions, canonical URLs, one H1 per page, structured
+data, Google Scholar and sharing tags, `robots.txt` and `llms.txt`, URL patterns,
+links (also their letter case, and linked files that git does not track), the
+sitemap, privacy, the content model, and the git history. It only reads; it never
+changes a file.
 
 ```
 JEKYLL_ENV=production bundle exec jekyll build
@@ -27,36 +28,17 @@ GitHub Pages runs on Linux and builds only what is committed. So the checker
 fails a link whose letter case differs from the real file, and a linked file that
 git does not track.
 
-## `make-isochrones.py`
-
-Draws the contour rings that frame the headshot, in light and dark versions
-(`images/site/isochrones-light.svg`, `images/site/isochrones-dark.svg`). The
-colours come from the ColorBrewer YlGnBu ramp. Standard library only; the
-output is the same every time.
-
-```
-python scripts/make-isochrones.py
-```
-
-The stylesheet sizes the photo to 76% of the ring box, so keep `PHOTO_R = 76`.
-
 ## `make-og-image.py`
 
-Generates the default Open Graph / social preview image at
-`images/og-image.png` (1200x630 PNG) used by `_includes/seo.html` when a page
-does not define its own header image.
+Draws the share image, `images/og-image.png` (1200x630), shown when a page of the
+site is shared. The name, title, field, university, themes and headshot come from
+`_data/identity.yml` and the address from `_config.yml`, so run it again after any
+of those change.
 
 ```
-python3 scripts/make-og-image.py
+python scripts/make-og-image.py
 ```
 
-Requirements:
-
-- Python 3 with [Pillow](https://python-pillow.org) (`pip install Pillow`)
-- A TrueType font; defaults to DejaVu Sans (`/usr/share/fonts/truetype/dejavu`),
-  override with the `FONT_DIR` environment variable
-- The site favicon at `images/favicon-512x512.png` (already in the template);
-  it is composited as the card logo
-
-The output is byte-reproducible for a given Pillow/font version and is committed
-to the repo, so the build itself does not need Pillow.
+Needs [Pillow](https://python-pillow.org) and PyYAML. Fonts: Segoe UI on Windows,
+DejaVu Sans on Linux; set `FONT_DIR` to use another folder. The site build does not
+need this script, because the image is committed.
