@@ -1,6 +1,6 @@
 # Customizations
 
-Every change made on top of the Academic Pages template is logged here, with its WordPress replacement (CLAUDE.md rule A5). The template's own files under `_layouts/`, `_sass/`, `assets/` and the existing `_includes/` files are not edited. Custom code lives only in the head hook `_includes/head/custom.html` (it holds the template's own jQuery and icon tags; our additions arrive in Phase 2) and in new files under `_includes/custom/`.
+Every change made on top of the Academic Pages template is logged here, with its WordPress replacement (CLAUDE.md rule A5). The template's own files under `_layouts/`, `_sass/`, `assets/` and the existing `_includes/` files are not edited. Custom code lives only in the head hook `_includes/head/custom.html` (it holds the template's own jQuery and icon tags, plus one line that loads the site design, `custom/site-style.html`) and in new files under `_includes/custom/`.
 
 This file is public (it is visible on GitHub, not on the website). It holds no private information.
 
@@ -9,7 +9,9 @@ This file is public (it is visible on GitHub, not on the website). It holds no p
 | File | What it does | Used by | WordPress replacement |
 |---|---|---|---|
 | `_includes/custom/video-embed.html` | Privacy-friendly YouTube embed (`youtube-nocookie.com`), lazy-loaded, 16:9 | `_pages/videos.md` | Core Embed block for YouTube with lazy loading, or a `[video id="..."]` shortcode |
-| `_includes/custom/about-intro.html` | Home page text: the long bio (it opens with the canonical one-liner), the one-liner alone until the bio is approved, and the latest posts | `_pages/about.md` | A reusable block pattern or template part that reads the site options page |
+| `_includes/custom/about-intro.html` | Home page body: the long bio (it opens with the canonical one-liner), the research themes, the three newest papers, and the latest posts once there are any | `_pages/about.md` | A home page template part that reads the site options page, with query loops for papers and posts |
+| `_includes/custom/site-style.html` | The site design: fonts, colours for light and dark mode, the profile column (contour rings, visible links on phones), publication entries, footer, reduced motion. See "Design" below. | `_includes/head/custom.html` | `theme.json` (palette, font families, sizes) plus a short stylesheet in the child theme |
+| `_includes/custom/publication-item.html` | One publication in a list: title, authors with Dikshya's name in bold, venue and year, DOI and full-text links | `about-intro.html`, `_pages/publications.md`, `_pages/cv.md` | A publication entry block pattern inside a query loop for the publication post type |
 | `_includes/custom/affiliations.html` | Lab and advisor lines, read from `_data/identity.yml` | `_pages/research.md` | A reusable block or a `[affiliations]` shortcode reading the same options |
 | `_includes/custom/research-themes.html` | The research themes as a bulleted list, read from `_data/identity.yml` | `_pages/research.md` | A reusable block, or a `[research_themes]` shortcode that lists the theme terms |
 
@@ -17,6 +19,7 @@ This file is public (it is visible on GitHub, not on the website). It holds no p
 
 | File | What it does | WordPress replacement |
 |---|---|---|
+| `scripts/make-isochrones.py` | Draws the contour rings around the headshot (`images/site/isochrones-light.svg` and `-dark.svg`). Deterministic; run it again after changing a ring or a colour. | The two SVG files become theme assets; the script is not needed |
 | `scripts/check-site.rb` | Reads the source files and the built site and reports against rules A1 to A7: titles, descriptions, canonical URLs, one H1, one JSON-LD block, URL patterns, links (including letter case, and files on disk that git does not track), the sitemap, privacy, and git identity. Run it after every build (see `scripts/README.md`). | An SEO plugin's site health check plus a crawl of the live site (Screaming Frog or similar) |
 
 ## Configuration and data
@@ -43,13 +46,29 @@ This file is public (it is visible on GitHub, not on the website). It holds no p
 | Includes in ordinary pages | `_pages/about.md`, `_pages/research.md` | Rule A4 forbids typing a fact twice, so these pages call an include that reads `identity.yml`. The checker allows only `{% include custom/... %}` lines in an ordinary page. | Reusable blocks |
 | Tag page without the template include | `_pages/tag-archive.html` | The template's `group-by-array` include writes a third-party name and email address into an HTML comment on the page. The page now loops over Jekyll's own `site.tags`. The URL `/tags/` and the `#tag` anchors are unchanged. | Core tag archives (set the tag base to `tags`) |
 | HTML sitemap | `_pages/sitemap.md` | The template footer links to `/sitemap/`; the page lists every page, paper, talk and post | An HTML sitemap block or plugin |
+| Publication lists | `_pages/publications.md`, `_pages/cv.md` | They list papers with `custom/publication-item.html` instead of the template's `archive-single.html`, which shows no authors and repeats a "Download Paper" link | A query loop with the publication entry pattern |
 | Hidden notes | All pages | A TODO is written as `[todo-id]: # (text)`, which no visitor sees. The checker lists them all and fails if a note would show on the page. | Not needed; the notes are removed before the content is imported |
 
 ## Images
 
 | File | What it is | WordPress replacement |
 |---|---|---|
+| `images/site/isochrones-light.svg`, `images/site/isochrones-dark.svg` | The contour rings drawn around the headshot in light and dark mode (about 10 KB each), made by `scripts/make-isochrones.py` | Theme assets |
 | `images/profile/dikshya-panta-headshot.jpg` | The one canonical headshot. A square crop of Dikshya's own portrait (the original stays in the private `_inbox/` folder), resized to 800 x 800 and saved as a JPEG with no embedded metadata, under 300 KB. It replaces the template's grey placeholder `images/profile.png`, which was deleted. | The Media Library image used for the author avatar and the Person settings |
+
+## Design (Dikshya asked for it on Dec 11, 2026)
+
+All of it lives in `_includes/custom/site-style.html`; no template file was edited. To undo it, remove the one include line from `_includes/head/custom.html`.
+
+| Part | What it is | Why | WordPress replacement |
+|---|---|---|---|
+| Typefaces | Overpass (headings, menu, labels) and Source Serif 4 (reading text), loaded from Google Fonts with `display=swap` | Two families at most. Overpass is an open typeface drawn from US highway signage, a nod to mobility and wayfinding; Source Serif 4 is a reading face for long text. Google receives visitors' IP addresses when it serves the fonts; self-hosting the font files is the alternative if that matters later. | Font Library in `theme.json`, or the same Google Fonts link enqueued by the theme |
+| Colours | White page, dark slate text, links in `#225ea8`; dark mode on `#101c28` with links in `#7cc0e0`. The accent colours come from the ColorBrewer YlGnBu ramp. Body text contrast is above 7:1 and link contrast above 6:1 in both modes. | One palette taken from thematic maps instead of the theme's grey default | `theme.json` colour palette, with a dark style variation |
+| Contour rings | `images/site/isochrones-light.svg` and `isochrones-dark.svg`, drawn by `scripts/make-isochrones.py`, set as the background of the avatar box; the photo covers the centre 76% | The one decorative element: rings that read as contour lines or travel-time isochrones around the portrait | The two SVG files as theme assets; a CSS rule on the avatar block |
+| Profile on phones and tablets | Photo (120 to 140 px with rings) beside the name, and every profile link visible as a row of tappable links; the theme's Follow button is hidden | Links were hidden behind a Follow menu and the photo was 36 px | The author block's mobile styles |
+| Profile column on desktop | Sticky instead of fixed, so it stays in view while reading and stops where the page ends; long lines wrap instead of being cut off | With the fixed column, location lines were cut off and the footer covered the last links | Sidebar styles in the child theme |
+| Footer | Part of the page at every width | The theme pinned it over the bottom of the screen on desktop, hiding about 120 px of reading space | Footer template part |
+| Motion | The theme's fade-in is skipped when the visitor asks for reduced motion | Accessibility | Same CSS |
 
 ## Template behaviour to know about (nothing changed)
 
