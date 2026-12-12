@@ -1,17 +1,40 @@
 {%- comment -%}
-  Home page body. Everything comes from _data/identity.yml (CLAUDE.md rule A4); nothing is hard-coded.
+  Home page body. Everything comes from _data/identity.yml and the collections (CLAUDE.md rule A4); nothing is hard-coded.
   The long bio opens with the canonical one-liner, so the page shows the bio alone. Until the bio is approved
   (D13) it shows the one-liner, and without that the one sentence the facts support.
-  WordPress equivalent: the home page content, filled from the site's Person settings (or a shortcode).
+  Then the research themes, the three newest papers and, once there are posts, the latest updates.
+  WordPress equivalent: the home page template, filled from the site's Person settings and query loops.
 {%- endcomment -%}
 {%- assign me = site.data.identity -%}
-{% if me.bio_long != blank %}{{ me.bio_long }}{% elsif me.one_liner != blank %}{{ me.one_liner }}{% else %}{{ me.name }} is a {{ me.title }} in {{ me.field }} at the {{ me.organization }}.{% endif %}
+<div class="dp-home">
+<p class="dp-lead">{% if me.bio_long != blank %}{{ me.bio_long | escape }}{% elsif me.one_liner != blank %}{{ me.one_liner | escape }}{% else %}{{ me.name }} is a {{ me.title }} in {{ me.field }} at the {{ me.organization }}.{% endif %}</p>
+{%- if me.themes.size > 0 %}
+
+<h2 id="research-themes">Research themes</h2>
+<ul class="dp-themes">
+{%- for theme in me.themes %}
+<li>{{ theme }}</li>
+{%- endfor %}
+</ul>
+<p><a href="{{ '/research/' | relative_url }}">Projects and methods are on the Research page</a></p>
+{%- endif %}
+{%- assign papers = site.publications | sort: "date" | reverse -%}
+{%- if papers.size > 0 %}
+
+<h2 id="recent-publications">Recent publications</h2>
+{%- for post in papers limit: 3 %}
+{% include custom/publication-item.html pub=post heading="h3" %}
+{%- endfor %}
+<p><a href="{{ '/publications/' | relative_url }}">All publications</a></p>
+{%- endif %}
 {%- assign latest = site.posts | slice: 0, 3 -%}
-{% if latest.size > 0 %}
+{%- if latest.size > 0 %}
 
-## Latest updates
-
-{% for post in latest -%}
-- [{{ post.title }}]({{ post.url | relative_url }}), {{ post.date | date: "%B %-d, %Y" }}
-{% endfor %}
-{% endif %}
+<h2 id="latest-updates">Latest updates</h2>
+<ul>
+{%- for post in latest %}
+<li><a href="{{ post.url | relative_url }}">{{ post.title }}</a>, {{ post.date | date: "%B %-d, %Y" }}</li>
+{%- endfor %}
+</ul>
+{%- endif %}
+</div>

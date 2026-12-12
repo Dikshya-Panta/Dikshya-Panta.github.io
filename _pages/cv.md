@@ -19,7 +19,9 @@ last_modified_at: 2026-12-11
 {% if papers.size > 0 %}
 ## Publications
 
-<ul>{% for post in papers %}{% include archive-single-cv.html %}{% endfor %}</ul>
+{% for post in papers %}
+{% include custom/publication-item.html pub=post heading="h3" %}
+{% endfor %}
 {% endif %}
 
 {% assign talks = site.talks | sort: "date" | reverse -%}

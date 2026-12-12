@@ -1,0 +1,18 @@
+{%- comment -%}
+  One publication in a list: title, authors (Dikshya's name in bold), venue and year, then links.
+  Used by the home page, the Publications page and the CV. It reads only the item's front matter.
+  include.pub: the publication document. include.heading: h2 (default) or h3, so heading levels stay in order.
+  WordPress equivalent: a publication entry in a query loop (block pattern) for the publication post type.
+{%- endcomment -%}
+{%- assign pub = include.pub -%}
+{%- assign tag = include.heading | default: "h2" -%}
+{%- assign me = site.data.identity.name -%}
+{%- capture doi_url %}https://doi.org/{{ pub.doi }}{% endcapture -%}
+<article class="dp-pub">
+<{{ tag }} class="dp-pub__title"><a href="{{ pub.url | relative_url }}">{{ pub.title | escape }}</a></{{ tag }}>
+<p class="dp-pub__authors">{% for author in pub.authors %}{% if author == me %}<strong>{{ author }}</strong>{% else %}{{ author }}{% endif %}{% unless forloop.last %}, {% endunless %}{% endfor %}</p>
+<p class="dp-pub__venue">{% if pub.venue_type == "thesis" %}Thesis, {% endif %}<i>{{ pub.venue }}</i>{% if pub.volume != blank %}, {{ pub.volume }}{% if pub.issue != blank %}({{ pub.issue }}){% endif %}{% endif %}{% if pub.pages != blank %}, {% if pub.pages contains "-" %}pp. {{ pub.pages | replace: "-", "–" }}{% else %}{{ pub.pages }}{% endif %}{% endif %}, {{ pub.date | date: "%Y" }}</p>
+{%- if pub.doi != blank or pub.paperurl != blank %}
+<p class="dp-pub__links">{% if pub.doi != blank %}<a href="{{ doi_url }}">DOI</a>{% endif %}{% if pub.paperurl != blank and pub.paperurl != doi_url %}<a href="{{ pub.paperurl }}">Full text</a>{% endif %}</p>
+{%- endif %}
+</article>
