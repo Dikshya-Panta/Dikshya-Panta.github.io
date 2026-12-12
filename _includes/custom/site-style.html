@@ -32,11 +32,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
 <style>
-/* Local stand-ins, sized to the web fonts, so text keeps its place while the fonts load. */
+/* Local stand-ins, each sized to the web font (measured widths), so titles keep their line breaks while the fonts load.
+   Georgia and Arial cover Windows and Apple devices (Liberation Sans has Arial's widths); Noto Serif and Roboto cover Android. */
 @font-face { font-family: "Source Serif Fallback"; font-weight: 400; src: local("Georgia"); size-adjust: 102.6%; }
 @font-face { font-family: "Source Serif Fallback"; font-weight: 600 700; src: local("Georgia Bold"), local("Georgia-Bold"); size-adjust: 87.5%; }
-@font-face { font-family: "Overpass Fallback"; font-weight: 400; src: local("Arial"), local("ArialMT"); size-adjust: 100.2%; }
-@font-face { font-family: "Overpass Fallback"; font-weight: 600 700; src: local("Arial Bold"), local("Arial-BoldMT"); size-adjust: 97%; }
+@font-face { font-family: "Source Serif Fallback Noto"; font-weight: 400; src: local("Noto Serif"), local("NotoSerif"); size-adjust: 99.3%; }
+@font-face { font-family: "Source Serif Fallback Noto"; font-weight: 600 700; src: local("Noto Serif Bold"), local("NotoSerif-Bold"); size-adjust: 94.6%; }
+@font-face { font-family: "Overpass Fallback"; font-weight: 400; src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"); size-adjust: 100.2%; }
+@font-face { font-family: "Overpass Fallback"; font-weight: 600 700; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold"); size-adjust: 97%; }
+@font-face { font-family: "Overpass Fallback Roboto"; font-weight: 400; src: local("Roboto"), local("Roboto-Regular"); size-adjust: 100.5%; }
+@font-face { font-family: "Overpass Fallback Roboto"; font-weight: 600 700; src: local("Roboto Bold"), local("Roboto-Bold"); size-adjust: 103.6%; }
 
 /* 1. Colour and type tokens */
 :root {
@@ -51,8 +56,8 @@
   --dp-mist: #eef5f8;
   --dp-select: #c7e9b4;
   --dp-orcid: #a6ce39;
-  --dp-sans: "Overpass", "Overpass Fallback", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --dp-serif: "Source Serif 4", "Source Serif Fallback", Georgia, "Times New Roman", serif;
+  --dp-sans: "Overpass", "Overpass Fallback", "Overpass Fallback Roboto", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --dp-serif: "Source Serif 4", "Source Serif Fallback", "Source Serif Fallback Noto", Georgia, "Times New Roman", serif;
 }
 html[data-theme="dark"] {
   --dp-paper: #101c28;
@@ -276,6 +281,10 @@ h2.dp-pub__title { font-size: 1.15rem; }
 .page__content .dp-pub__links a:hover,
 .archive .dp-pub__links a:hover { text-decoration: underline; }
 
+/* Share buttons on paper pages: the brand blue and violet, darkened until white text is readable on them. */
+.btn--bluesky { background-color: #0b63c5; }
+.btn--mastodon { background-color: #5352e0; }
+
 /* 7. Footer: part of the page at every width (the theme pins it over the bottom of the screen on desktop). */
 body { padding-bottom: 0; margin-bottom: 0 !important; }   /* the theme script adds room for a pinned footer */
 /* The theme's menu script pads the profile column by the height of the menu bar, for its fixed column. */
@@ -317,5 +326,8 @@ body { padding-bottom: 0; margin-bottom: 0 !important; }   /* the theme script a
   document.addEventListener("DOMContentLoaded", function () {
     var toggle = document.querySelector(".greedy-nav__toggle");
     if (toggle) { toggle.setAttribute("aria-label", "More menu links"); }
+    /* "Share on" is marked up two heading levels down; announce it one level below the page's sections. */
+    var share = document.querySelector(".page__share-title");
+    if (share) { share.setAttribute("role", "heading"); share.setAttribute("aria-level", "3"); }
   });
 </script>
