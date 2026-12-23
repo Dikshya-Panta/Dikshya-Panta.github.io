@@ -615,6 +615,9 @@ def check_built_site
       source_title = h1s.first&.text.to_s
       if source_title.length > TITLE_LIMIT
         ok("#{url}: <title> is #{title.length} characters because the paper title is long (accepted, docs/content-model.md)")
+      elsif title.end_with?(" - #{IDENTITY['name']}")
+        # A6 limits the page's own title to 60 characters; the theme then adds " - Dikshya Panta" (docs/content-model.md).
+        note("#{url}: <title> is #{title.length} characters with the theme's ending; the title itself is #{source_title.length} (limit #{TITLE_LIMIT}), so search results may trim the end of the name")
       else
         bad("#{url}: <title> is #{title.length} characters (limit #{TITLE_LIMIT})")
       end
