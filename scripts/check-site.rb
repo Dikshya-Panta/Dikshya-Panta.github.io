@@ -17,7 +17,7 @@
 #   PASS   the rule holds
 #   FAIL   a rule that applies today is broken (exit code 1)
 #   WARN   worth a look, not a broken rule
-#   LATER  belongs to a later phase of SITE_PLAN.md (analytics); FAIL with --strict
+#   LATER  belongs to a later phase of SITE_PLAN.md (for example statistics switched off); FAIL with --strict
 #   INFO   a note, for example a TODO that waits for Dikshya
 #
 # This is a project tool, not part of the website. _config.yml keeps it out of the build (exclude: scripts/).
@@ -656,7 +656,7 @@ def check_built_site
   check_navigation(pages)
   check_private_info(pages)
   check_images
-  check_later_phases(pages)
+  check_statistics(pages)
 end
 
 def check_structured_data(pages)
@@ -894,9 +894,31 @@ def check_images
   check(bad_names.empty?, 'image file names are lowercase and descriptive', "rename (lowercase, hyphens): #{bad_names.join(', ')}")
 end
 
-def check_later_phases(pages)
-  section 'Later phases. These pass or fail only with --strict'
-  later('no analytics yet (P2-08, decision D3)') unless pages.any? { |page| page.html.match?(/goatcounter|plausible|googletagmanager|cloudflareinsights/i) }
+GOATCOUNTER_SRC = 'https://gc.zgo.at/count.v5.js'.freeze
+
+def check_statistics(pages)
+  section 'Visitor statistics (GoatCounter, decision D3; production builds only)'
+  code = CONFIG['goatcounter_code'].to_s.strip
+  return later('no visitor statistics: goatcounter_code in _config.yml is empty (P2-08, decision D3)') if code.empty?
+
+  endpoint = "https://#{code}.goatcounter.com/count"
+  normal = pages.reject { |page| page.html.match?(/http-equiv=["']?refresh/i) }
+  wrong = normal.filter_map do |page|
+    tags = page.doc.css('script[data-goatcounter]')
+    next "#{page.url} (#{tags.size} scripts)" unless tags.size == 1
+
+    tag = tags.first
+    problems = []
+    problems << "counts to #{tag['data-goatcounter']}" unless tag['data-goatcounter'] == endpoint
+    problems << "loads #{tag['src']}" unless tag['src'] == GOATCOUNTER_SRC
+    problems << 'no integrity hash' unless tag['integrity'].to_s.start_with?('sha384-') && tag['crossorigin'] == 'anonymous'
+    problems << 'not async' unless tag.key?('async')
+    "#{page.url} (#{problems.join(', ')})" unless problems.empty?
+  end
+  check(wrong.empty?, "all #{normal.size} pages count visits once, to #{code}.goatcounter.com, with the pinned script",
+        "statistics script missing or wrong on #{wrong.size} page(s): #{wrong.first(5).join('; ')}")
+  others = normal.select { |page| page.html.match?(/googletagmanager|google-analytics\.com|plausible\.io|cloudflareinsights/i) }.map(&:url)
+  check(others.empty?, 'no other analytics on any page', "other analytics on #{others.first(5).join(', ')}")
 end
 
 # ------------------------------------------------------------------------------------------ run

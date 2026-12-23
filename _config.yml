@@ -138,9 +138,13 @@ og_description           :  # Social media default site image description
 
 # Analytics
 analytics:
-  provider               :  "false" # false (default), "google", "google-universal", "google-analytics-4", "custom"  (TODO: decision D3)
+  provider               :  "false" # the theme's own analytics stay off; GoatCounter is set below (decision D3)
   google:
     tracking_id          :
+
+# Visitor statistics: GoatCounter site code (https://dikshya.goatcounter.com, decision D3, Dec 22, 2026).
+# _includes/custom/analytics.html adds the script in production builds only. Leave empty to stop counting.
+goatcounter_code         :  "dikshya"
 
 
 # Reading Files
