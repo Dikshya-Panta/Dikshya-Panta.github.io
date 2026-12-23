@@ -3,7 +3,7 @@ title: "Does telehealth narrow the urban-rural gap? A dual assessment of in-pers
 collection: publications
 permalink: /publications/telehealth-prenatal-care-accessibility/
 date: 2027-01-01
-last_modified_at: 2026-12-11
+last_modified_at: 2026-12-23
 description: "Medicaid claims show telehealth expanded potential prenatal care access in South Carolina but did not close the urban-rural gap."
 excerpt: "This study compares predicted and observed prenatal care access across urban and rural South Carolina. It finds that telehealth expanded potential access but did not equalize it."
 authors:
@@ -58,7 +58,7 @@ APA: Panta, D., Wang, S., Xu, Y., Deng, S., & Li, T. (2027). Does telehealth nar
 
 ## Links
 
-[DOI](https://doi.org/10.1016/j.apgeog.2026.104216) · [Free full text (USC Scholar Commons)](https://scholarcommons.sc.edu/geog_facpub/306/)
+[DOI](https://doi.org/10.1016/j.apgeog.2026.104216) · [Free full text (USC Scholar Commons)](https://scholarcommons.sc.edu/geog_facpub/306/) · [Blog post: South Carolina’s rural prenatal telehealth gap](/blog/south-carolina-rural-prenatal-telehealth-gap/)
 
 [todo-review]: # (TODO: Dikshya to confirm the summary, key findings, and keywords, which were drafted from the abstract. The date is the first day of the January 2027 issue; the exact online date can replace it.)
 [todo-presented-at]: # (TODO: add a Presented at list, oldest first, ending with AAG 2027, once the talk pages exist.)

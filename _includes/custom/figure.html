@@ -1,0 +1,14 @@
+{%- comment -%}
+  A figure with alt text and a caption (CLAUDE.md A3: reusable pieces are includes). Use it on one line of its own:
+    {% include custom/figure.html src="/images/blog/name.webp" width="1379" height="1101" alt="What the image shows" caption="Caption, *Markdown* allowed" %}
+  width and height are the image file's size in pixels (A6). The browser scales the figure to the text column
+  and holds its space while it loads, so nothing below it jumps. The image loads only when the reader nears it.
+  No double quote marks inside alt or caption.
+  WordPress equivalent: the core Image block (alt text and caption); WordPress sets width, height and lazy loading itself.
+{%- endcomment -%}
+<figure class="dp-figure">
+<img src="{{ include.src | relative_url }}" alt="{{ include.alt | escape }}" width="{{ include.width }}" height="{{ include.height }}" loading="lazy" decoding="async">
+{%- if include.caption %}
+<figcaption>{{ include.caption | markdownify | remove: "<p>" | remove: "</p>" | strip }}</figcaption>
+{%- endif %}
+</figure>

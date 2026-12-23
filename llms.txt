@@ -28,6 +28,12 @@ Affiliation: {{ me.department }}, {{ me.organization }}, {{ me.location }}.
 - [{{ talk.title }}]({{ root }}{{ talk.url }}): {{ talk.type }}, {{ talk.venue }}, {{ talk.location }}, {{ talk.date | date: "%B %Y" }}.
 {%- endfor %}
 {% endif %}
+{%- if site.posts.size > 0 %}
+## Blog posts
+{% for post in site.posts limit: 10 %}
+- [{{ post.title }}]({{ root }}{{ post.url }}): {{ post.description }} {{ post.date | date: "%B %-d, %Y" }}.
+{%- endfor %}
+{% endif %}
 ## Pages
 {% assign slugs = "research,publications,teaching,cv" | split: "," -%}
 {%- for slug in slugs -%}
